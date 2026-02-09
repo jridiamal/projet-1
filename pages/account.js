@@ -37,7 +37,7 @@ const Loader = styled.div`
   text-align: center;
   line-height: 150px;
   font-family: sans-serif;
-  font-size: 20px;
+  font-size: 10px;
   color: #0066ff;
   letter-spacing: 2px;
   text-transform: uppercase;
