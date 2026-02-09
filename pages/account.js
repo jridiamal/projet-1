@@ -579,10 +579,9 @@ export default function AccountPage() {
         <Container>
           <Card style={{ textAlign: 'center', padding: '40px' }}>
             <Loader>
-              Loading
+              chargement
               <span></span>
             </Loader>
-            <p style={{ marginTop: '20px', color: '#64748b' }}>Chargement de votre compte...</p>
           </Card>
         </Container>
       </>
