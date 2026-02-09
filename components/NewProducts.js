@@ -15,14 +15,6 @@ const pulse = keyframes`
 const Section = styled.section`
   padding: 40px 0;
   background: #fdfdfd;
-
-  @media screen and (min-width: 768px) {
-    padding: 50px 0 20px 0;
-  }
-
-  @media screen and (min-width: 1200px) {
-    padding: 60px 0 30px 0;
-  }
 `;
 
 const HeaderRow = styled.div`
@@ -33,11 +25,10 @@ const HeaderRow = styled.div`
   border-bottom: 1px solid #eee;
   padding-bottom: 20px;
 
-  @media screen and (min-width: 768px) {
+  @media (min-width: 768px) {
     flex-direction: row;
     align-items: flex-end;
     justify-content: space-between;
-    margin-bottom: 40px;
   }
 `;
 
@@ -45,7 +36,6 @@ const TitleGroup = styled.div`
   display: flex;
   align-items: center;
   gap: 10px;
-  flex-wrap: wrap;
 `;
 
 const Badge = styled.span`
@@ -56,241 +46,134 @@ const Badge = styled.span`
   border-radius: 12px;
   font-weight: bold;
   animation: ${pulse} 2s infinite;
-  
-  @media screen and (min-width: 375px) {
-    font-size: 11px;
-  }
-  
-  @media screen and (min-width: 768px) {
-    font-size: 12px;
-    padding: 4px 10px;
-  }
 `;
 
 const FilterChip = styled.button`
-  background: ${props => props.active ? '#1f387e' : 'white'};
-  color: ${props => props.active ? 'white' : '#666'};
-  border: 1px solid ${props => props.active ? '#1f387e' : '#ddd'};
+  background: ${({ active }) => (active ? "#1f387e" : "white")};
+  color: ${({ active }) => (active ? "white" : "#666")};
+  border: 1px solid ${({ active }) => (active ? "#1f387e" : "#ddd")};
   padding: 8px 16px;
   border-radius: 25px;
   cursor: pointer;
-  transition: all 0.3s ease;
   white-space: nowrap;
-  font-size: 14px;
   flex-shrink: 0;
   user-select: none;
-  
-  &:hover { 
-    border-color: #1f387e; 
-    transform: translateY(-1px); 
-  }
-  
-  @media screen and (min-width: 768px) {
-    padding: 8px 20px;
-    font-size: 15px;
-  }
 `;
 
 const FilterWrapper = styled.div`
   display: flex;
   gap: 8px;
   overflow-x: auto;
-  padding: 10px 5px;
-  margin: 0 -5px;
   scrollbar-width: none;
   scroll-behavior: smooth;
   cursor: grab;
-  
-  &::-webkit-scrollbar { 
-    display: none; 
+
+  &::-webkit-scrollbar {
+    display: none;
   }
-  
-  -webkit-overflow-scrolling: touch;
-  
+
   &.dragging {
     cursor: grabbing;
     user-select: none;
     scroll-behavior: auto;
   }
-  
-  @media screen and (min-width: 768px) {
-    gap: 10px;
-    margin: 0;
-    padding: 0;
-    overflow-x: visible;
+
+  @media (min-width: 768px) {
     flex-wrap: wrap;
-    justify-content: flex-end;
+    overflow-x: visible;
     cursor: default;
   }
 `;
 
 const Title = styled.h2`
-  font-size: 1.4rem;
-  margin: 0;
+  font-size: 1.6rem;
   font-weight: 800;
-  color: #121212;
-  line-height: 1.2;
-
-  @media screen and (min-width: 375px) {
-    font-size: 1.5rem;
-  }
-
-  @media screen and (min-width: 768px) {
-    font-size: 1.8rem;
-  }
-
-  @media screen and (min-width: 1024px) {
-    font-size: 2rem;
-  }
-`;
-
-const StyledButton = styled.button`
-  background: #3d47ddff;
-  color: white;
-  border: none;
-  padding: 12px 24px;
-  border-radius: 50px;
-  font-weight: 600;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  transition: all 0.4s;
-  box-shadow: 0 4px 15px rgba(0, 47, 202, 0.4);
-  width: 100%;
-  justify-content: center;
-  font-size: 15px;
-
-  @media screen and (min-width: 375px) {
-    width: fit-content;
-    padding: 14px 28px;
-  }
-
-  @media screen and (min-width: 768px) {
-    padding: 16px 45px;
-    font-size: 16px;
-    gap: 15px;
-  }
-
-  &:hover { 
-    background: #000;
-    transform: translateY(-3px); 
-    svg { transform: translateX(8px); }
-  }
-  
-  svg { 
-    transition: transform 0.3s ease;
-    width: 18px;
-    height: 18px;
-    
-    @media screen and (min-width: 768px) {
-      width: 20px;
-      height: 20px;
-    }
-  }
-`;
-
-const ButtonWrapper = styled.div`
-  display: flex;
-  justify-content: center;
-  margin-top: 30px;
-  width: 100%;
-  
-  @media screen and (min-width: 768px) {
-    margin-top: 40px;
-  }
 `;
 
 export default function NewProducts({ products }) {
   const [categories, setCategories] = useState([]);
   const [activeFilter, setActiveFilter] = useState("all");
   const [displayProducts, setDisplayProducts] = useState(products);
+
   const filterWrapperRef = useRef(null);
   const filterChipsRef = useRef({});
 
-  // swipe
+  // drag / swipe
   const isDragging = useRef(false);
   const startX = useRef(0);
   const scrollLeft = useRef(0);
 
   useEffect(() => {
-    axios.get('/api/categories').then(res => setCategories(res.data));
+    axios.get("/api/categories").then((res) => setCategories(res.data));
   }, []);
 
   useEffect(() => {
     if (activeFilter === "all") {
       setDisplayProducts(products.slice(0, 8));
     } else {
-      const filtered = products.filter(p => p.category === activeFilter);
-      setDisplayProducts(filtered);
+      setDisplayProducts(products.filter(p => p.category === activeFilter));
     }
 
-    // AUTO CENTER ACTIVE FILTER (المضافة فقط)
+    // AUTO CENTER
     if (window.innerWidth < 768) {
       const wrapper = filterWrapperRef.current;
       const chip = filterChipsRef.current[activeFilter];
+      if (!wrapper || !chip) return;
 
-      if (wrapper && chip) {
-        const wrapperRect = wrapper.getBoundingClientRect();
-        const chipRect = chip.getBoundingClientRect();
+      const wRect = wrapper.getBoundingClientRect();
+      const cRect = chip.getBoundingClientRect();
 
-        const offset =
-          chipRect.left -
-          wrapperRect.left -
-          wrapperRect.width / 2 +
-          chipRect.width / 2;
+      const offset =
+        cRect.left -
+        wRect.left -
+        wRect.width / 2 +
+        cRect.width / 2;
 
-        wrapper.scrollTo({
-          left: wrapper.scrollLeft + offset,
-          behavior: "smooth",
-        });
-      }
+      wrapper.scrollTo({
+        left: wrapper.scrollLeft + offset,
+        behavior: "smooth",
+      });
     }
   }, [activeFilter, products]);
 
-  const handleFilterClick = (filterId) => {
-    setActiveFilter(filterId);
+  const handleFilterClick = (id) => {
+    setActiveFilter(id);
   };
 
-  // drag mouse
+  // 🖱️ MOUSE DRAG (PC + mobile)
   const handleMouseDown = (e) => {
-    if (window.innerWidth >= 768) return;
     isDragging.current = true;
     startX.current = e.pageX - filterWrapperRef.current.offsetLeft;
     scrollLeft.current = filterWrapperRef.current.scrollLeft;
-    filterWrapperRef.current.classList.add('dragging');
+    filterWrapperRef.current.classList.add("dragging");
     e.preventDefault();
-  };
-
-  const handleMouseLeave = () => {
-    isDragging.current = false;
-    filterWrapperRef.current?.classList.remove('dragging');
-  };
-
-  const handleMouseUp = () => {
-    isDragging.current = false;
-    filterWrapperRef.current?.classList.remove('dragging');
   };
 
   const handleMouseMove = (e) => {
-    if (!isDragging.current || window.innerWidth >= 768) return;
-    e.preventDefault();
+    if (!isDragging.current) return;
     const x = e.pageX - filterWrapperRef.current.offsetLeft;
     const walk = (x - startX.current) * 2;
     filterWrapperRef.current.scrollLeft = scrollLeft.current - walk;
   };
 
-  // touch
+  const handleMouseUp = () => {
+    isDragging.current = false;
+    filterWrapperRef.current.classList.remove("dragging");
+  };
+
+  const handleMouseLeave = handleMouseUp;
+
+  // 📱 TOUCH (mobile)
   const handleTouchStart = (e) => {
-    if (window.innerWidth >= 768) return;
     isDragging.current = true;
-    startX.current = e.touches[0].pageX - filterWrapperRef.current.offsetLeft;
+    startX.current =
+      e.touches[0].pageX - filterWrapperRef.current.offsetLeft;
     scrollLeft.current = filterWrapperRef.current.scrollLeft;
-    filterWrapperRef.current.classList.add('dragging');
+    filterWrapperRef.current.classList.add("dragging");
   };
 
   const handleTouchMove = (e) => {
-    if (!isDragging.current || window.innerWidth >= 768) return;
+    if (!isDragging.current) return;
     const x = e.touches[0].pageX - filterWrapperRef.current.offsetLeft;
     const walk = (x - startX.current) * 2;
     filterWrapperRef.current.scrollLeft = scrollLeft.current - walk;
@@ -298,7 +181,7 @@ export default function NewProducts({ products }) {
 
   const handleTouchEnd = () => {
     isDragging.current = false;
-    filterWrapperRef.current?.classList.remove('dragging');
+    filterWrapperRef.current.classList.remove("dragging");
   };
 
   return (
@@ -313,25 +196,25 @@ export default function NewProducts({ products }) {
           <FilterWrapper
             ref={filterWrapperRef}
             onMouseDown={handleMouseDown}
-            onMouseLeave={handleMouseLeave}
-            onMouseUp={handleMouseUp}
             onMouseMove={handleMouseMove}
+            onMouseUp={handleMouseUp}
+            onMouseLeave={handleMouseLeave}
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
           >
             <FilterChip
-              ref={el => filterChipsRef.current["all"] = el}
+              ref={(el) => (filterChipsRef.current["all"] = el)}
               active={activeFilter === "all"}
               onClick={() => handleFilterClick("all")}
             >
               Tous
             </FilterChip>
 
-            {categories.map(cat => (
+            {categories.map((cat) => (
               <FilterChip
                 key={cat._id}
-                ref={el => filterChipsRef.current[cat._id] = el}
+                ref={(el) => (filterChipsRef.current[cat._id] = el)}
                 active={activeFilter === cat._id}
                 onClick={() => handleFilterClick(cat._id)}
               >
@@ -342,17 +225,6 @@ export default function NewProducts({ products }) {
         </HeaderRow>
 
         <ProductsGrid products={displayProducts} />
-
-        <ButtonWrapper>
-          <Link href="/products" passHref legacyBehavior>
-            <StyledButton>
-              Voir toute la librairie
-              <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-              </svg>
-            </StyledButton>
-          </Link>
-        </ButtonWrapper>
       </Center>
     </Section>
   );
