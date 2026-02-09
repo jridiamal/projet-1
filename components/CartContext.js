@@ -1,42 +1,44 @@
 import { createContext, useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
+import axios from "axios";
 
 export const CartContext = createContext({});
 
 export function CartContextProvider({ children }) {
   const { data: session } = useSession();
   const ls = typeof window !== "undefined" ? window.localStorage : null;
-
-  const cartKey = session?.user?.email
-    ? `cart_${session.user.email}`   
-    : "cart_guest";                  
-
   const [cartProducts, setCartProducts] = useState([]);
+  const [isLoaded, setIsLoaded] = useState(false); 
 
+  const cartKey = session?.user?.email ? `cart_${session.user.email}` : "cart_guest";
+
+  // 1. Initial Load: Njibou el data mel DB ken famma session, wala mel LocalStorage
   useEffect(() => {
-    if (ls) {
+    if (session) {
+      axios.get('/api/cart-sync').then(res => {
+        setCartProducts(res.data);
+        setIsLoaded(true);
+      }).catch(() => setIsLoaded(true));
+    } else if (ls) {
       const savedCart = ls.getItem(cartKey);
       setCartProducts(savedCart ? JSON.parse(savedCart) : []);
+      setIsLoaded(true);
     }
-  }, [cartKey]);
+  }, [session, cartKey]);
 
+  // 2. Sync: Kol ma tetbadal cartProducts, n'obathouha lel DB (ken connecté)
   useEffect(() => {
+    if (!isLoaded) return; 
+
     if (ls) {
       ls.setItem(cartKey, JSON.stringify(cartProducts));
     }
-  }, [cartProducts, cartKey]);
 
-  /**
-   * item = {
-   *   _id: productId,
-   *   title,
-   *   price,
-   *   colorId,
-   *   color,
-   *   image,
-   *   outOfStock
-   * }
-   */
+    if (session) {
+      axios.put('/api/cart-sync', { cartProducts });
+    }
+  }, [cartProducts, session, isLoaded]);
+
   function addProduct(item) {
     if (item.outOfStock) return; 
     setCartProducts(prev => [...prev, item]);
@@ -56,23 +58,16 @@ export function CartContextProvider({ children }) {
     });
   }
 
-  // vider panier memory, mais garder localStorage pour persistance
-  function clearCartMemory() {
-    setCartProducts([]);
-  }
-
-  // vider complètement panier (memory + localStorage)
   function clearCartAll() {
     setCartProducts([]);
     if (ls) ls.removeItem(cartKey);
+    if (session) axios.put('/api/cart-sync', { cartProducts: [] });
   }
 
-  // total prix
   function getCartTotal() {
     return cartProducts.reduce((total, item) => total + (item.price || 0), 0);
   }
 
-  // nombre produits
   function getCartCount() {
     return cartProducts.length;
   }
@@ -83,7 +78,6 @@ export function CartContextProvider({ children }) {
         cartProducts,
         addProduct,
         removeProduct,
-        clearCartMemory, 
         clearCartAll,    
         getCartTotal,
         getCartCount,
