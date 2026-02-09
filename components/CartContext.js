@@ -11,11 +11,9 @@ export function CartContextProvider({ children }) {
   const [cartProducts, setCartProducts] = useState([]);
   const [isLoaded, setIsLoaded] = useState(false); 
 
-  // 1. Initial Load: Tjib el data awwel marra
   useEffect(() => {
     async function initCart() {
       if (session) {
-        // Ken user connecté: njibou mel Database
         try {
           const { data } = await axios.get('/api/cart-sync');
           setCartProducts(data || []);
@@ -23,7 +21,6 @@ export function CartContextProvider({ children }) {
           console.error("Error loading cart from DB", e);
         }
       } else if (ls) {
-        // Ken guest: njibou mel LocalStorage
         const savedCart = ls.getItem("cart_guest");
         setCartProducts(savedCart ? JSON.parse(savedCart) : []);
       }
@@ -32,15 +29,12 @@ export function CartContextProvider({ children }) {
     initCart();
   }, [session]);
 
-  // 2. Sync: Kol ma el panier yetbadel, n'sajlouh
   useEffect(() => {
-    if (!isLoaded) return; // Ma n'sync-ouch el data qbal ma el load ykammel
+    if (!isLoaded) return; 
 
     if (session) {
-      // Sajjel fel Database (PC, Talifoun, etc.)
       axios.put('/api/cart-sync', { cartProducts });
     } else if (ls) {
-      // Sajjel fel LocalStorage (Guest)
       ls.setItem("cart_guest", JSON.stringify(cartProducts));
     }
   }, [cartProducts, session, isLoaded]);

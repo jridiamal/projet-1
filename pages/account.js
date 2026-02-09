@@ -11,7 +11,7 @@ const Container = styled.div`
   min-height: calc(100vh - 80px);
   padding: 10px 5px;
   margin-top: 40px;
-      backgroundColor : "bg-gray-50"
+  background-color: #f9fafb;
   @media (min-width: 768px) { padding: 30px; }
 `;
 
@@ -25,6 +25,73 @@ const Card = styled.div`
   box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
   box-sizing: border-box;
   @media (min-width: 768px) { padding: 25px; margin-bottom: 25px; }
+`;
+
+const Loader = styled.div`
+  position: relative;
+  width: 150px;
+  height: 150px;
+  background: transparent;
+  border: 3px solid rgba(0, 102, 255, 0.1);
+  border-radius: 50%;
+  text-align: center;
+  line-height: 150px;
+  font-family: sans-serif;
+  font-size: 20px;
+  color: #0066ff;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  text-shadow: 0 0 10px #0066ff;
+  box-shadow: 0 0 20px rgba(0, 0, 0, .15);
+  margin: 0 auto;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: -3px;
+    left: -3px;
+    width: 100%;
+    height: 100%;
+    border: 3px solid transparent;
+    border-top: 3px solid #0066ff;
+    border-right: 3px solid #0066ff;
+    border-radius: 50%;
+    animation: animateC 2s linear infinite;
+  }
+
+  span {
+    display: block;
+    position: absolute;
+    top: calc(50% - 2px);
+    left: 50%;
+    width: 50%;
+    height: 4px;
+    background: transparent;
+    transform-origin: left;
+    animation: animate 2s linear infinite;
+    
+    &::before {
+      content: '';
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #00aeff;
+      top: -6px;
+      right: -8px;
+      box-shadow: 0 0 20px 5px #0066ff;
+    }
+  }
+
+  @keyframes animateC {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  @keyframes animate {
+    0% { transform: rotate(45deg); }
+    100% { transform: rotate(405deg); }
+  }
 `;
 
 const ProfileSection = styled.div`
@@ -511,8 +578,11 @@ export default function AccountPage() {
         <Header />
         <Container>
           <Card style={{ textAlign: 'center', padding: '40px' }}>
-            <div style={{ fontSize: '24px', marginBottom: '16px' }}>⏳</div>
-            <p>Chargement de votre compte...</p>
+            <Loader>
+              Loading
+              <span></span>
+            </Loader>
+            <p style={{ marginTop: '20px', color: '#64748b' }}>Chargement de votre compte...</p>
           </Card>
         </Container>
       </>

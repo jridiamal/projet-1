@@ -4,7 +4,6 @@ const UserSchema = new Schema({
   name: String,
   email: { type: String, required: true, unique: true },
   image: String,
-  // HEDHI EL MOHIMMA:
   cart: { type: Array, default: [] }, 
 }, { timestamps: true });
 

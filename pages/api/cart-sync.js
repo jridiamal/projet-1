@@ -14,13 +14,11 @@ export default async function handler(req, res) {
 
   const { email } = session.user;
 
-  // GET: Njibou el cart mel Database   
   if (req.method === 'GET') {
     const user = await User.findOne({ email });
     return res.json(user?.cart || []);
   }
 
-  // PUT: Nsayvou el cart el jdid fel Database
   if (req.method === 'PUT') {
     const { cartProducts } = req.body;
     await User.updateOne({ email }, { $set: { cart: cartProducts } });
