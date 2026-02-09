@@ -15,7 +15,6 @@ const pulse = keyframes`
 const Section = styled.section`
   padding: 40px 0;
   background: #fdfdfd;
-  position: relative;
 
   @media screen and (min-width: 768px) {
     padding: 50px 0 20px 0;
@@ -33,7 +32,6 @@ const HeaderRow = styled.div`
   margin-bottom: 30px;
   border-bottom: 1px solid #eee;
   padding-bottom: 20px;
-  position: relative;
 
   @media screen and (min-width: 768px) {
     flex-direction: row;
@@ -96,14 +94,13 @@ const FilterWrapper = styled.div`
   display: flex;
   gap: 8px;
   overflow-x: auto;
-  padding: 10px 5px;
+  padding: 10px 0 5px 0;
   margin: 0 -5px;
   scrollbar-width: none;
   scroll-behavior: smooth;
   
   &::-webkit-scrollbar { 
     display: none; 
-    height: 0;
   }
   
   -webkit-overflow-scrolling: touch;
@@ -115,54 +112,7 @@ const FilterWrapper = styled.div`
     overflow-x: visible;
     flex-wrap: wrap;
     justify-content: flex-end;
-    scroll-behavior: auto;
   }
-`;
-
-// Boutons de navigation pour mobile
-const ScrollButton = styled.button`
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  background: white;
-  border: 1px solid #ddd;
-  border-radius: 50%;
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-  z-index: 10;
-  transition: all 0.3s ease;
-  
-  &:hover {
-    background: #f5f5f5;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.15);
-  }
-  
-  &:active {
-    transform: translateY(-50%) scale(0.95);
-  }
-  
-  svg {
-    width: 16px;
-    height: 16px;
-    stroke: #666;
-  }
-  
-  @media screen and (min-width: 768px) {
-    display: none;
-  }
-`;
-
-const ScrollLeftButton = styled(ScrollButton)`
-  left: 5px;
-`;
-
-const ScrollRightButton = styled(ScrollButton)`
-  right: 5px;
 `;
 
 const Title = styled.h2`
@@ -246,8 +196,8 @@ export default function NewProducts({ products }) {
   const [categories, setCategories] = useState([]);
   const [activeFilter, setActiveFilter] = useState("all");
   const [displayProducts, setDisplayProducts] = useState(products);
-  const [showScrollButtons, setShowScrollButtons] = useState(false);
   const filterWrapperRef = useRef(null);
+  const filterChipsRef = useRef({});
 
   useEffect(() => {
     axios.get('/api/categories').then(res => setCategories(res.data));
@@ -260,66 +210,34 @@ export default function NewProducts({ products }) {
       const filtered = products.filter(p => p.category === activeFilter);
       setDisplayProducts(filtered);
     }
+
+    // Scroll vers le filtre actif sur mobile
+    if (window.innerWidth < 768) {
+      const activeChip = filterChipsRef.current[activeFilter];
+      if (activeChip && filterWrapperRef.current) {
+        setTimeout(() => {
+          const chipRect = activeChip.getBoundingClientRect();
+          const wrapperRect = filterWrapperRef.current.getBoundingClientRect();
+          
+          // Vérifier si le chip n'est pas complètement visible
+          const isFullyVisible = 
+            chipRect.left >= wrapperRect.left && 
+            chipRect.right <= wrapperRect.right;
+          
+          if (!isFullyVisible) {
+            activeChip.scrollIntoView({
+              behavior: 'smooth',
+              inline: 'center',
+              block: 'nearest'
+            });
+          }
+        }, 50);
+      }
+    }
   }, [activeFilter, products]);
 
-  // Vérifier si le défilement est nécessaire
-  useEffect(() => {
-    const checkScrollable = () => {
-      if (filterWrapperRef.current) {
-        const hasHorizontalScroll = 
-          filterWrapperRef.current.scrollWidth > filterWrapperRef.current.clientWidth;
-        setShowScrollButtons(hasHorizontalScroll);
-      }
-    };
-
-    checkScrollable();
-    window.addEventListener('resize', checkScrollable);
-    
-    return () => window.removeEventListener('resize', checkScrollable);
-  }, [categories]);
-
-  // Fonctions de défilement
-  const scrollLeft = () => {
-    if (filterWrapperRef.current) {
-      filterWrapperRef.current.scrollBy({
-        left: -200,
-        behavior: 'smooth'
-      });
-    }
-  };
-
-  const scrollRight = () => {
-    if (filterWrapperRef.current) {
-      filterWrapperRef.current.scrollBy({
-        left: 200,
-        behavior: 'smooth'
-      });
-    }
-  };
-
-  // Scroll vers le filtre actif sur mobile
   const handleFilterClick = (filterId) => {
     setActiveFilter(filterId);
-    
-    // Sur mobile, faire défiler jusqu'au filtre actif
-    if (window.innerWidth < 768) {
-      setTimeout(() => {
-        const activeChip = document.querySelector(`[data-filter="${filterId}"]`);
-        if (activeChip && filterWrapperRef.current) {
-          const wrapper = filterWrapperRef.current;
-          const chipRect = activeChip.getBoundingClientRect();
-          const wrapperRect = wrapper.getBoundingClientRect();
-          
-          // Calculer la position de défilement
-          const scrollPosition = activeChip.offsetLeft - wrapper.offsetLeft - 20;
-          
-          wrapper.scrollTo({
-            left: scrollPosition,
-            behavior: 'smooth'
-          });
-        }
-      }, 100);
-    }
   };
 
   return (
@@ -331,42 +249,25 @@ export default function NewProducts({ products }) {
             <Badge>New</Badge>
           </TitleGroup>
           
-          <div style={{ position: 'relative', width: '100%' }}>
-            {showScrollButtons && (
-              <>
-                <ScrollLeftButton onClick={scrollLeft} aria-label="Faire défiler vers la gauche">
-                  <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
-                  </svg>
-                </ScrollLeftButton>
-                <ScrollRightButton onClick={scrollRight} aria-label="Faire défiler vers la droite">
-                  <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
-                  </svg>
-                </ScrollRightButton>
-              </>
-            )}
-            
-            <FilterWrapper ref={filterWrapperRef}>
+          <FilterWrapper ref={filterWrapperRef}>
+            <FilterChip 
+              ref={el => filterChipsRef.current["all"] = el}
+              active={activeFilter === "all"} 
+              onClick={() => handleFilterClick("all")}
+            >
+              Tous
+            </FilterChip>
+            {categories.map(cat => (
               <FilterChip 
-                data-filter="all"
-                active={activeFilter === "all"} 
-                onClick={() => handleFilterClick("all")}
+                key={cat._id} 
+                ref={el => filterChipsRef.current[cat._id] = el}
+                active={activeFilter === cat._id} 
+                onClick={() => handleFilterClick(cat._id)}
               >
-                Tous
+                {cat.name}
               </FilterChip>
-              {categories.map(cat => (
-                <FilterChip 
-                  key={cat._id} 
-                  data-filter={cat._id}
-                  active={activeFilter === cat._id} 
-                  onClick={() => handleFilterClick(cat._id)}
-                >
-                  {cat.name}
-                </FilterChip>
-              ))}
-            </FilterWrapper>
-          </div>
+            ))}
+          </FilterWrapper>
         </HeaderRow>
 
         <ProductsGrid products={displayProducts} />
