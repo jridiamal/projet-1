@@ -15,12 +15,15 @@ const pulse = keyframes`
 const Section = styled.section`
   padding: 40px 0;
   background: #fdfdfd;
+  position: relative;
 
   @media screen and (min-width: 768px) {
-padding: 50px 0 20px 0; /* On réduit le padding du bas à 20px */  }
+    padding: 50px 0 20px 0;
+  }
 
   @media screen and (min-width: 1200px) {
-padding: 60px 0 30px 0; /* On réduit ici aussi */  }
+    padding: 60px 0 30px 0;
+  }
 `;
 
 const HeaderRow = styled.div`
@@ -30,6 +33,7 @@ const HeaderRow = styled.div`
   margin-bottom: 30px;
   border-bottom: 1px solid #eee;
   padding-bottom: 20px;
+  position: relative;
 
   @media screen and (min-width: 768px) {
     flex-direction: row;
@@ -75,6 +79,7 @@ const FilterChip = styled.button`
   transition: all 0.3s ease;
   white-space: nowrap;
   font-size: 14px;
+  flex-shrink: 0;
   
   &:hover { 
     border-color: #1f387e; 
@@ -91,15 +96,16 @@ const FilterWrapper = styled.div`
   display: flex;
   gap: 8px;
   overflow-x: auto;
-  padding: 10px 0 5px 0;
+  padding: 10px 5px;
   margin: 0 -5px;
   scrollbar-width: none;
+  scroll-behavior: smooth;
   
   &::-webkit-scrollbar { 
     display: none; 
+    height: 0;
   }
   
-  /* Touch-friendly scrolling */
   -webkit-overflow-scrolling: touch;
   
   @media screen and (min-width: 768px) {
@@ -109,7 +115,54 @@ const FilterWrapper = styled.div`
     overflow-x: visible;
     flex-wrap: wrap;
     justify-content: flex-end;
+    scroll-behavior: auto;
   }
+`;
+
+// Boutons de navigation pour mobile
+const ScrollButton = styled.button`
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  z-index: 10;
+  transition: all 0.3s ease;
+  
+  &:hover {
+    background: #f5f5f5;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.15);
+  }
+  
+  &:active {
+    transform: translateY(-50%) scale(0.95);
+  }
+  
+  svg {
+    width: 16px;
+    height: 16px;
+    stroke: #666;
+  }
+  
+  @media screen and (min-width: 768px) {
+    display: none;
+  }
+`;
+
+const ScrollLeftButton = styled(ScrollButton)`
+  left: 5px;
+`;
+
+const ScrollRightButton = styled(ScrollButton)`
+  right: 5px;
 `;
 
 const Title = styled.h2`
@@ -193,6 +246,7 @@ export default function NewProducts({ products }) {
   const [categories, setCategories] = useState([]);
   const [activeFilter, setActiveFilter] = useState("all");
   const [displayProducts, setDisplayProducts] = useState(products);
+  const [showScrollButtons, setShowScrollButtons] = useState(false);
   const filterWrapperRef = useRef(null);
 
   useEffect(() => {
@@ -208,6 +262,66 @@ export default function NewProducts({ products }) {
     }
   }, [activeFilter, products]);
 
+  // Vérifier si le défilement est nécessaire
+  useEffect(() => {
+    const checkScrollable = () => {
+      if (filterWrapperRef.current) {
+        const hasHorizontalScroll = 
+          filterWrapperRef.current.scrollWidth > filterWrapperRef.current.clientWidth;
+        setShowScrollButtons(hasHorizontalScroll);
+      }
+    };
+
+    checkScrollable();
+    window.addEventListener('resize', checkScrollable);
+    
+    return () => window.removeEventListener('resize', checkScrollable);
+  }, [categories]);
+
+  // Fonctions de défilement
+  const scrollLeft = () => {
+    if (filterWrapperRef.current) {
+      filterWrapperRef.current.scrollBy({
+        left: -200,
+        behavior: 'smooth'
+      });
+    }
+  };
+
+  const scrollRight = () => {
+    if (filterWrapperRef.current) {
+      filterWrapperRef.current.scrollBy({
+        left: 200,
+        behavior: 'smooth'
+      });
+    }
+  };
+
+  // Scroll vers le filtre actif sur mobile
+  const handleFilterClick = (filterId) => {
+    setActiveFilter(filterId);
+    
+    // Sur mobile, faire défiler jusqu'au filtre actif
+    if (window.innerWidth < 768) {
+      setTimeout(() => {
+        const activeChip = document.querySelector(`[data-filter="${filterId}"]`);
+        if (activeChip && filterWrapperRef.current) {
+          const wrapper = filterWrapperRef.current;
+          const chipRect = activeChip.getBoundingClientRect();
+          const wrapperRect = wrapper.getBoundingClientRect();
+          
+          // Calculer la position de défilement
+          const scrollPosition = activeChip.offsetLeft - wrapper.offsetLeft - 20;
+          
+          wrapper.scrollTo({
+            left: scrollPosition,
+            behavior: 'smooth'
+          });
+        }
+      }, 100);
+    }
+  };
+
   return (
     <Section>
       <Center>
@@ -217,23 +331,42 @@ export default function NewProducts({ products }) {
             <Badge>New</Badge>
           </TitleGroup>
           
-          <FilterWrapper ref={filterWrapperRef}>
-            <FilterChip 
-              active={activeFilter === "all"} 
-              onClick={() => setActiveFilter("all")}
-            >
-              Tous
-            </FilterChip>
-            {categories.map(cat => (
+          <div style={{ position: 'relative', width: '100%' }}>
+            {showScrollButtons && (
+              <>
+                <ScrollLeftButton onClick={scrollLeft} aria-label="Faire défiler vers la gauche">
+                  <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
+                  </svg>
+                </ScrollLeftButton>
+                <ScrollRightButton onClick={scrollRight} aria-label="Faire défiler vers la droite">
+                  <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
+                  </svg>
+                </ScrollRightButton>
+              </>
+            )}
+            
+            <FilterWrapper ref={filterWrapperRef}>
               <FilterChip 
-                key={cat._id} 
-                active={activeFilter === cat._id} 
-                onClick={() => setActiveFilter(cat._id)}
+                data-filter="all"
+                active={activeFilter === "all"} 
+                onClick={() => handleFilterClick("all")}
               >
-                {cat.name}
+                Tous
               </FilterChip>
-            ))}
-          </FilterWrapper>
+              {categories.map(cat => (
+                <FilterChip 
+                  key={cat._id} 
+                  data-filter={cat._id}
+                  active={activeFilter === cat._id} 
+                  onClick={() => handleFilterClick(cat._id)}
+                >
+                  {cat.name}
+                </FilterChip>
+              ))}
+            </FilterWrapper>
+          </div>
         </HeaderRow>
 
         <ProductsGrid products={displayProducts} />
