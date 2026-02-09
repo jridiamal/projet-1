@@ -7,19 +7,20 @@ export default async function handler(req, res) {
   await mongooseConnect();
   const session = await getServerSession(req, res, authOptions);
 
+  // Ken mouch m'connecti, el API ma ta3mel chay
   if (!session) {
-    return res.status(401).json({ message: "Guest mode - No sync" });
+    return res.status(401).json({ message: "Guest mode" });
   }
 
   const { email } = session.user;
 
-  // GET: Njibou el cart mel User model (ki el user ya3mel refresh wala ybadel el jihaz)
+  // GET: Njibou el cart mel Database   
   if (req.method === 'GET') {
     const user = await User.findOne({ email });
     return res.json(user?.cart || []);
   }
 
-  // PUT: Nbadlou el cart fel Database kol ma el user yzid/yna9as 7aja
+  // PUT: Nsayvou el cart el jdid fel Database
   if (req.method === 'PUT') {
     const { cartProducts } = req.body;
     await User.updateOne({ email }, { $set: { cart: cartProducts } });

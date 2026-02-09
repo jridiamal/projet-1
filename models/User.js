@@ -4,7 +4,7 @@ const UserSchema = new Schema({
   name: String,
   email: { type: String, required: true, unique: true },
   image: String,
-  // Zid el champ hedha bech MongoDB ya3ref win ysajjel el panier
+  // HEDHI EL MOHIMMA:
   cart: { type: Array, default: [] }, 
 }, { timestamps: true });
 

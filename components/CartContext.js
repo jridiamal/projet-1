@@ -7,35 +7,41 @@ export const CartContext = createContext({});
 export function CartContextProvider({ children }) {
   const { data: session } = useSession();
   const ls = typeof window !== "undefined" ? window.localStorage : null;
+  
   const [cartProducts, setCartProducts] = useState([]);
   const [isLoaded, setIsLoaded] = useState(false); 
 
-  const cartKey = session?.user?.email ? `cart_${session.user.email}` : "cart_guest";
-
-  // 1. Initial Load: Njibou el data mel DB ken famma session, wala mel LocalStorage
+  // 1. Initial Load: Tjib el data awwel marra
   useEffect(() => {
-    if (session) {
-      axios.get('/api/cart-sync').then(res => {
-        setCartProducts(res.data);
-        setIsLoaded(true);
-      }).catch(() => setIsLoaded(true));
-    } else if (ls) {
-      const savedCart = ls.getItem(cartKey);
-      setCartProducts(savedCart ? JSON.parse(savedCart) : []);
+    async function initCart() {
+      if (session) {
+        // Ken user connecté: njibou mel Database
+        try {
+          const { data } = await axios.get('/api/cart-sync');
+          setCartProducts(data || []);
+        } catch (e) {
+          console.error("Error loading cart from DB", e);
+        }
+      } else if (ls) {
+        // Ken guest: njibou mel LocalStorage
+        const savedCart = ls.getItem("cart_guest");
+        setCartProducts(savedCart ? JSON.parse(savedCart) : []);
+      }
       setIsLoaded(true);
     }
-  }, [session, cartKey]);
+    initCart();
+  }, [session]);
 
-  // 2. Sync: Kol ma tetbadal cartProducts, n'obathouha lel DB (ken connecté)
+  // 2. Sync: Kol ma el panier yetbadel, n'sajlouh
   useEffect(() => {
-    if (!isLoaded) return; 
-
-    if (ls) {
-      ls.setItem(cartKey, JSON.stringify(cartProducts));
-    }
+    if (!isLoaded) return; // Ma n'sync-ouch el data qbal ma el load ykammel
 
     if (session) {
+      // Sajjel fel Database (PC, Talifoun, etc.)
       axios.put('/api/cart-sync', { cartProducts });
+    } else if (ls) {
+      // Sajjel fel LocalStorage (Guest)
+      ls.setItem("cart_guest", JSON.stringify(cartProducts));
     }
   }, [cartProducts, session, isLoaded]);
 
@@ -60,7 +66,7 @@ export function CartContextProvider({ children }) {
 
   function clearCartAll() {
     setCartProducts([]);
-    if (ls) ls.removeItem(cartKey);
+    if (ls) ls.removeItem("cart_guest");
     if (session) axios.put('/api/cart-sync', { cartProducts: [] });
   }
 
