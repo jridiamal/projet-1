@@ -5,19 +5,15 @@ import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 import axios from "axios";
 
-// --- ANIMATIONS ---
 const pulse = keyframes`
   0% { transform: scale(1); opacity: 1; }
   50% { transform: scale(1.1); opacity: 0.7; }
   100% { transform: scale(1); opacity: 1; }
 `;
 
-// --- STYLED COMPONENTS ---
 const Section = styled.section`
   padding: 40px 0;
   background: #fdfdfd;
-  @media screen and (min-width: 768px) { padding: 50px 0 20px 0; }
-  @media screen and (min-width: 1200px) { padding: 60px 0 30px 0; }
 `;
 
 const HeaderRow = styled.div`
@@ -38,15 +34,13 @@ const TitleGroup = styled.div`
   display: flex;
   align-items: center;
   gap: 10px;
-  flex-wrap: wrap;
 `;
 
 const Title = styled.h2`
-  font-size: 1.4rem;
+  font-size: 1.5rem;
   margin: 0;
   font-weight: 800;
   color: #121212;
-  @media screen and (min-width: 768px) { font-size: 1.8rem; }
 `;
 
 const Badge = styled.span`
@@ -55,19 +49,17 @@ const Badge = styled.span`
   font-size: 10px;
   padding: 3px 8px;
   border-radius: 12px;
-  font-weight: bold;
   animation: ${pulse} 2s infinite;
 `;
 
-// --- SYSTÈME DE FILTRE AVEC SWIPE ---
+// --- SYSTÈME DE FILTRE ULTRA-FLUIDE ---
 const FilterContainer = styled.div`
   position: relative;
   display: flex;
   align-items: center;
-  overflow: hidden;
-  max-width: 100%;
+  width: 100%;
   @media screen and (min-width: 768px) {
-    max-width: 60%; /* Ajuste la largeur du menu de filtre */
+    max-width: 500px;
   }
 `;
 
@@ -76,9 +68,9 @@ const FilterWrapper = styled.div`
   gap: 10px;
   overflow-x: auto;
   scroll-behavior: smooth;
-  padding: 5px 0;
-  scrollbar-width: none; /* Firefox */
-  &::-webkit-scrollbar { display: none; } /* Chrome/Safari */
+  padding: 10px 0;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
   -webkit-overflow-scrolling: touch;
 `;
 
@@ -86,76 +78,69 @@ const FilterChip = styled.button`
   background: ${props => props.active ? '#1f387e' : 'white'};
   color: ${props => props.active ? 'white' : '#666'};
   border: 1px solid ${props => props.active ? '#1f387e' : '#ddd'};
-  padding: 8px 18px;
+  padding: 8px 20px;
   border-radius: 25px;
   cursor: pointer;
   transition: all 0.3s ease;
   white-space: nowrap;
-  font-size: 14px;
-  &:hover { 
-    border-color: #1f387e; 
-    transform: translateY(-1px); 
+  font-weight: 500;
+  
+  &:hover {
+    border-color: #1f387e;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
   }
 `;
 
-const ScrollArrow = styled.button`
+const ArrowButton = styled.button`
   position: absolute;
-  right: 0;
-  z-index: 10;
-  background: linear-gradient(to left, white 70%, transparent);
-  border: none;
-  height: 100%;
-  width: 50px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 35px;
+  height: 35px;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 50%;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  padding-right: 5px;
+  justify-content: center;
   cursor: pointer;
-  color: #1f387e;
-  opacity: 0;
-  transition: opacity 0.3s ease;
+  z-index: 10;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  transition: all 0.3s ease;
+  opacity: ${props => props.show ? '1' : '0'};
+  pointer-events: ${props => props.show ? 'auto' : 'none'};
 
-  ${FilterContainer}:hover & {
-    opacity: 1;
+  &:hover {
+    background: #1f387e;
+    color: white;
+    border-color: #1f387e;
   }
 
-  @media screen and (max-width: 768px) {
-    display: none; /* On laisse le swipe tactile sur mobile */
-  }
+  &.left { left: -5px; }
+  &.right { right: -5px; }
 `;
 
 const StyledButton = styled.button`
-  background: #3d47ddff;
+  background: #3d47dd;
   color: white;
   border: none;
-  padding: 14px 28px;
+  padding: 15px 35px;
   border-radius: 50px;
   font-weight: 600;
   cursor: pointer;
   display: flex;
   align-items: center;
   gap: 12px;
-  transition: all 0.4s;
-  box-shadow: 0 4px 15px rgba(0, 47, 202, 0.4);
-  &:hover { 
-    background: #000;
-    transform: translateY(-3px); 
-    svg { transform: translateX(8px); }
-  }
+  transition: 0.3s;
+  &:hover { background: #000; transform: translateY(-2px); }
 `;
 
-const ButtonWrapper = styled.div`
-  display: flex;
-  justify-content: center;
-  margin-top: 30px;
-`;
-
-// --- COMPOSANT PRINCIPAL ---
 export default function NewProducts({ products }) {
   const [categories, setCategories] = useState([]);
   const [activeFilter, setActiveFilter] = useState("all");
   const [displayProducts, setDisplayProducts] = useState(products);
-  const filterWrapperRef = useRef(null);
+  const [scrollPosition, setScrollPosition] = useState({ left: false, right: true });
+  const scrollRef = useRef(null);
 
   useEffect(() => {
     axios.get('/api/categories').then(res => setCategories(res.data));
@@ -165,15 +150,32 @@ export default function NewProducts({ products }) {
     if (activeFilter === "all") {
       setDisplayProducts(products.slice(0, 8));
     } else {
-      const filtered = products.filter(p => p.category === activeFilter);
-      setDisplayProducts(filtered);
+      setDisplayProducts(products.filter(p => p.category === activeFilter));
     }
   }, [activeFilter, products]);
 
-  const scrollRight = () => {
-    if (filterWrapperRef.current) {
-      filterWrapperRef.current.scrollBy({ left: 200, behavior: 'smooth' });
+  // Gérer la visibilité des flèches selon le scroll
+  const handleScroll = () => {
+    if (scrollRef.current) {
+      const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
+      setScrollPosition({
+        left: scrollLeft > 10,
+        right: scrollLeft < scrollWidth - clientWidth - 10
+      });
     }
+  };
+
+  const sideScroll = (direction) => {
+    if (scrollRef.current) {
+      const offset = direction === 'left' ? -200 : 200;
+      scrollRef.current.scrollBy({ left: offset, behavior: 'smooth' });
+    }
+  };
+
+  // Centrer la catégorie sélectionnée
+  const handleCategoryClick = (id, e) => {
+    setActiveFilter(id);
+    e.target.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
   };
 
   return (
@@ -186,10 +188,20 @@ export default function NewProducts({ products }) {
           </TitleGroup>
           
           <FilterContainer>
-            <FilterWrapper ref={filterWrapperRef}>
+            <ArrowButton 
+              className="left" 
+              show={scrollPosition.left} 
+              onClick={() => sideScroll('left')}
+            >
+              <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
+              </svg>
+            </ArrowButton>
+
+            <FilterWrapper ref={scrollRef} onScroll={handleScroll}>
               <FilterChip 
                 active={activeFilter === "all"} 
-                onClick={() => setActiveFilter("all")}
+                onClick={(e) => handleCategoryClick("all", e)}
               >
                 Tous
               </FilterChip>
@@ -197,27 +209,28 @@ export default function NewProducts({ products }) {
                 <FilterChip 
                   key={cat._id} 
                   active={activeFilter === cat._id} 
-                  onClick={() => setActiveFilter(cat._id)}
+                  onClick={(e) => handleCategoryClick(cat._id, e)}
                 >
                   {cat.name}
                 </FilterChip>
               ))}
             </FilterWrapper>
 
-            {/* Affiche la flèche si plus de 4 catégories (environ) */}
-            {categories.length > 3 && (
-              <ScrollArrow onClick={scrollRight} title="Voir plus">
-                <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
-                </svg>
-              </ScrollArrow>
-            )}
+            <ArrowButton 
+              className="right" 
+              show={scrollPosition.right} 
+              onClick={() => sideScroll('right')}
+            >
+              <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
+              </svg>
+            </ArrowButton>
           </FilterContainer>
         </HeaderRow>
 
         <ProductsGrid products={displayProducts} />
 
-        <ButtonWrapper>
+        <div style={{display:'flex', justifyContent:'center', marginTop:'40px'}}>
           <Link href="/products" passHref legacyBehavior>
             <StyledButton>
               Voir toute la librairie
@@ -226,7 +239,7 @@ export default function NewProducts({ products }) {
               </svg>
             </StyledButton>
           </Link>
-        </ButtonWrapper>
+        </div>
       </Center>
     </Section>
   );
