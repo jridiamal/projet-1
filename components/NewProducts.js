@@ -207,8 +207,8 @@ export default function NewProducts({ products }) {
   const [displayProducts, setDisplayProducts] = useState(products);
   const filterWrapperRef = useRef(null);
   const filterChipsRef = useRef({});
-  
-  // Variables pour le swipe
+
+  // swipe
   const isDragging = useRef(false);
   const startX = useRef(0);
   const scrollLeft = useRef(0);
@@ -225,26 +225,25 @@ export default function NewProducts({ products }) {
       setDisplayProducts(filtered);
     }
 
-    // Scroll vers le filtre actif sur mobile
+    // AUTO CENTER ACTIVE FILTER (المضافة فقط)
     if (window.innerWidth < 768) {
-      const activeChip = filterChipsRef.current[activeFilter];
-      if (activeChip && filterWrapperRef.current) {
-        setTimeout(() => {
-          const chipRect = activeChip.getBoundingClientRect();
-          const wrapperRect = filterWrapperRef.current.getBoundingClientRect();
-          
-          const isFullyVisible = 
-            chipRect.left >= wrapperRect.left && 
-            chipRect.right <= wrapperRect.right;
-          
-          if (!isFullyVisible) {
-            activeChip.scrollIntoView({
-              behavior: 'smooth',
-              inline: 'center',
-              block: 'nearest'
-            });
-          }
-        }, 50);
+      const wrapper = filterWrapperRef.current;
+      const chip = filterChipsRef.current[activeFilter];
+
+      if (wrapper && chip) {
+        const wrapperRect = wrapper.getBoundingClientRect();
+        const chipRect = chip.getBoundingClientRect();
+
+        const offset =
+          chipRect.left -
+          wrapperRect.left -
+          wrapperRect.width / 2 +
+          chipRect.width / 2;
+
+        wrapper.scrollTo({
+          left: wrapper.scrollLeft + offset,
+          behavior: "smooth",
+        });
       }
     }
   }, [activeFilter, products]);
@@ -253,16 +252,13 @@ export default function NewProducts({ products }) {
     setActiveFilter(filterId);
   };
 
-  // Fonctions pour le swipe/drag
+  // drag mouse
   const handleMouseDown = (e) => {
-    if (window.innerWidth >= 768) return; // Seulement sur mobile
-    
+    if (window.innerWidth >= 768) return;
     isDragging.current = true;
     startX.current = e.pageX - filterWrapperRef.current.offsetLeft;
     scrollLeft.current = filterWrapperRef.current.scrollLeft;
     filterWrapperRef.current.classList.add('dragging');
-    
-    // Empêcher la sélection de texte pendant le drag
     e.preventDefault();
   };
 
@@ -278,17 +274,15 @@ export default function NewProducts({ products }) {
 
   const handleMouseMove = (e) => {
     if (!isDragging.current || window.innerWidth >= 768) return;
-    
     e.preventDefault();
     const x = e.pageX - filterWrapperRef.current.offsetLeft;
-    const walk = (x - startX.current) * 2; // Vitesse du scroll
+    const walk = (x - startX.current) * 2;
     filterWrapperRef.current.scrollLeft = scrollLeft.current - walk;
   };
 
-  // Touch events pour mobile
+  // touch
   const handleTouchStart = (e) => {
     if (window.innerWidth >= 768) return;
-    
     isDragging.current = true;
     startX.current = e.touches[0].pageX - filterWrapperRef.current.offsetLeft;
     scrollLeft.current = filterWrapperRef.current.scrollLeft;
@@ -297,7 +291,6 @@ export default function NewProducts({ products }) {
 
   const handleTouchMove = (e) => {
     if (!isDragging.current || window.innerWidth >= 768) return;
-    
     const x = e.touches[0].pageX - filterWrapperRef.current.offsetLeft;
     const walk = (x - startX.current) * 2;
     filterWrapperRef.current.scrollLeft = scrollLeft.current - walk;
@@ -316,8 +309,8 @@ export default function NewProducts({ products }) {
             <Title>Nouveautés</Title>
             <Badge>New</Badge>
           </TitleGroup>
-          
-          <FilterWrapper 
+
+          <FilterWrapper
             ref={filterWrapperRef}
             onMouseDown={handleMouseDown}
             onMouseLeave={handleMouseLeave}
@@ -327,18 +320,19 @@ export default function NewProducts({ products }) {
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
           >
-            <FilterChip 
+            <FilterChip
               ref={el => filterChipsRef.current["all"] = el}
-              active={activeFilter === "all"} 
+              active={activeFilter === "all"}
               onClick={() => handleFilterClick("all")}
             >
               Tous
             </FilterChip>
+
             {categories.map(cat => (
-              <FilterChip 
-                key={cat._id} 
+              <FilterChip
+                key={cat._id}
                 ref={el => filterChipsRef.current[cat._id] = el}
-                active={activeFilter === cat._id} 
+                active={activeFilter === cat._id}
                 onClick={() => handleFilterClick(cat._id)}
               >
                 {cat.name}
