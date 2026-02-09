@@ -5,22 +5,19 @@ import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 import axios from "axios";
 
-// Animation du badge
+// --- ANIMATIONS ---
 const pulse = keyframes`
   0% { transform: scale(1); opacity: 1; }
   50% { transform: scale(1.1); opacity: 0.7; }
   100% { transform: scale(1); opacity: 1; }
 `;
 
+// --- STYLED COMPONENTS ---
 const Section = styled.section`
   padding: 40px 0;
   background: #fdfdfd;
-
-  @media screen and (min-width: 768px) {
-padding: 50px 0 20px 0; /* On réduit le padding du bas à 20px */  }
-
-  @media screen and (min-width: 1200px) {
-padding: 60px 0 30px 0; /* On réduit ici aussi */  }
+  @media screen and (min-width: 768px) { padding: 50px 0 20px 0; }
+  @media screen and (min-width: 1200px) { padding: 60px 0 30px 0; }
 `;
 
 const HeaderRow = styled.div`
@@ -30,12 +27,10 @@ const HeaderRow = styled.div`
   margin-bottom: 30px;
   border-bottom: 1px solid #eee;
   padding-bottom: 20px;
-
   @media screen and (min-width: 768px) {
     flex-direction: row;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
-    margin-bottom: 40px;
   }
 `;
 
@@ -46,6 +41,14 @@ const TitleGroup = styled.div`
   flex-wrap: wrap;
 `;
 
+const Title = styled.h2`
+  font-size: 1.4rem;
+  margin: 0;
+  font-weight: 800;
+  color: #121212;
+  @media screen and (min-width: 768px) { font-size: 1.8rem; }
+`;
+
 const Badge = styled.span`
   background: #e63946;
   color: white;
@@ -54,81 +57,70 @@ const Badge = styled.span`
   border-radius: 12px;
   font-weight: bold;
   animation: ${pulse} 2s infinite;
-  
-  @media screen and (min-width: 375px) {
-    font-size: 11px;
-  }
-  
+`;
+
+// --- SYSTÈME DE FILTRE AVEC SWIPE ---
+const FilterContainer = styled.div`
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  max-width: 100%;
   @media screen and (min-width: 768px) {
-    font-size: 12px;
-    padding: 4px 10px;
+    max-width: 60%; /* Ajuste la largeur du menu de filtre */
   }
+`;
+
+const FilterWrapper = styled.div`
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  padding: 5px 0;
+  scrollbar-width: none; /* Firefox */
+  &::-webkit-scrollbar { display: none; } /* Chrome/Safari */
+  -webkit-overflow-scrolling: touch;
 `;
 
 const FilterChip = styled.button`
   background: ${props => props.active ? '#1f387e' : 'white'};
   color: ${props => props.active ? 'white' : '#666'};
   border: 1px solid ${props => props.active ? '#1f387e' : '#ddd'};
-  padding: 8px 16px;
+  padding: 8px 18px;
   border-radius: 25px;
   cursor: pointer;
   transition: all 0.3s ease;
   white-space: nowrap;
   font-size: 14px;
-  
   &:hover { 
     border-color: #1f387e; 
     transform: translateY(-1px); 
   }
-  
-  @media screen and (min-width: 768px) {
-    padding: 8px 20px;
-    font-size: 15px;
-  }
 `;
 
-const FilterWrapper = styled.div`
+const ScrollArrow = styled.button`
+  position: absolute;
+  right: 0;
+  z-index: 10;
+  background: linear-gradient(to left, white 70%, transparent);
+  border: none;
+  height: 100%;
+  width: 50px;
   display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding: 10px 0 5px 0;
-  margin: 0 -5px;
-  scrollbar-width: none;
-  
-  &::-webkit-scrollbar { 
-    display: none; 
-  }
-  
-  /* Touch-friendly scrolling */
-  -webkit-overflow-scrolling: touch;
-  
-  @media screen and (min-width: 768px) {
-    gap: 10px;
-    margin: 0;
-    padding: 0;
-    overflow-x: visible;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-  }
-`;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 5px;
+  cursor: pointer;
+  color: #1f387e;
+  opacity: 0;
+  transition: opacity 0.3s ease;
 
-const Title = styled.h2`
-  font-size: 1.4rem;
-  margin: 0;
-  font-weight: 800;
-  color: #121212;
-  line-height: 1.2;
-
-  @media screen and (min-width: 375px) {
-    font-size: 1.5rem;
+  ${FilterContainer}:hover & {
+    opacity: 1;
   }
 
-  @media screen and (min-width: 768px) {
-    font-size: 1.8rem;
-  }
-
-  @media screen and (min-width: 1024px) {
-    font-size: 2rem;
+  @media screen and (max-width: 768px) {
+    display: none; /* On laisse le swipe tactile sur mobile */
   }
 `;
 
@@ -136,7 +128,7 @@ const StyledButton = styled.button`
   background: #3d47ddff;
   color: white;
   border: none;
-  padding: 12px 24px;
+  padding: 14px 28px;
   border-radius: 50px;
   font-weight: 600;
   cursor: pointer;
@@ -145,36 +137,10 @@ const StyledButton = styled.button`
   gap: 12px;
   transition: all 0.4s;
   box-shadow: 0 4px 15px rgba(0, 47, 202, 0.4);
-  width: 100%;
-  justify-content: center;
-  font-size: 15px;
-
-  @media screen and (min-width: 375px) {
-    width: fit-content;
-    padding: 14px 28px;
-  }
-
-  @media screen and (min-width: 768px) {
-    padding: 16px 45px;
-    font-size: 16px;
-    gap: 15px;
-  }
-
   &:hover { 
     background: #000;
     transform: translateY(-3px); 
     svg { transform: translateX(8px); }
-  }
-  
-  svg { 
-    transition: transform 0.3s ease;
-    width: 18px;
-    height: 18px;
-    
-    @media screen and (min-width: 768px) {
-      width: 20px;
-      height: 20px;
-    }
   }
 `;
 
@@ -182,13 +148,9 @@ const ButtonWrapper = styled.div`
   display: flex;
   justify-content: center;
   margin-top: 30px;
-  width: 100%;
-  
-  @media screen and (min-width: 768px) {
-    margin-top: 40px;
-  }
 `;
 
+// --- COMPOSANT PRINCIPAL ---
 export default function NewProducts({ products }) {
   const [categories, setCategories] = useState([]);
   const [activeFilter, setActiveFilter] = useState("all");
@@ -208,6 +170,12 @@ export default function NewProducts({ products }) {
     }
   }, [activeFilter, products]);
 
+  const scrollRight = () => {
+    if (filterWrapperRef.current) {
+      filterWrapperRef.current.scrollBy({ left: 200, behavior: 'smooth' });
+    }
+  };
+
   return (
     <Section>
       <Center>
@@ -217,23 +185,34 @@ export default function NewProducts({ products }) {
             <Badge>New</Badge>
           </TitleGroup>
           
-          <FilterWrapper ref={filterWrapperRef}>
-            <FilterChip 
-              active={activeFilter === "all"} 
-              onClick={() => setActiveFilter("all")}
-            >
-              Tous
-            </FilterChip>
-            {categories.map(cat => (
+          <FilterContainer>
+            <FilterWrapper ref={filterWrapperRef}>
               <FilterChip 
-                key={cat._id} 
-                active={activeFilter === cat._id} 
-                onClick={() => setActiveFilter(cat._id)}
+                active={activeFilter === "all"} 
+                onClick={() => setActiveFilter("all")}
               >
-                {cat.name}
+                Tous
               </FilterChip>
-            ))}
-          </FilterWrapper>
+              {categories.map(cat => (
+                <FilterChip 
+                  key={cat._id} 
+                  active={activeFilter === cat._id} 
+                  onClick={() => setActiveFilter(cat._id)}
+                >
+                  {cat.name}
+                </FilterChip>
+              ))}
+            </FilterWrapper>
+
+            {/* Affiche la flèche si plus de 4 catégories (environ) */}
+            {categories.length > 3 && (
+              <ScrollArrow onClick={scrollRight} title="Voir plus">
+                <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
+                </svg>
+              </ScrollArrow>
+            )}
+          </FilterContainer>
         </HeaderRow>
 
         <ProductsGrid products={displayProducts} />
