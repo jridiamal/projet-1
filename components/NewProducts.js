@@ -78,6 +78,7 @@ const FilterChip = styled.button`
   white-space: nowrap;
   font-size: 14px;
   flex-shrink: 0;
+  user-select: none;
   
   &:hover { 
     border-color: #1f387e; 
@@ -94,16 +95,23 @@ const FilterWrapper = styled.div`
   display: flex;
   gap: 8px;
   overflow-x: auto;
-  padding: 10px 0 5px 0;
+  padding: 10px 5px;
   margin: 0 -5px;
   scrollbar-width: none;
   scroll-behavior: smooth;
+  cursor: grab;
   
   &::-webkit-scrollbar { 
     display: none; 
   }
   
   -webkit-overflow-scrolling: touch;
+  
+  &.dragging {
+    cursor: grabbing;
+    user-select: none;
+    scroll-behavior: auto;
+  }
   
   @media screen and (min-width: 768px) {
     gap: 10px;
@@ -112,6 +120,7 @@ const FilterWrapper = styled.div`
     overflow-x: visible;
     flex-wrap: wrap;
     justify-content: flex-end;
+    cursor: default;
   }
 `;
 
@@ -198,6 +207,11 @@ export default function NewProducts({ products }) {
   const [displayProducts, setDisplayProducts] = useState(products);
   const filterWrapperRef = useRef(null);
   const filterChipsRef = useRef({});
+  
+  // Variables pour le swipe
+  const isDragging = useRef(false);
+  const startX = useRef(0);
+  const scrollLeft = useRef(0);
 
   useEffect(() => {
     axios.get('/api/categories').then(res => setCategories(res.data));
@@ -219,7 +233,6 @@ export default function NewProducts({ products }) {
           const chipRect = activeChip.getBoundingClientRect();
           const wrapperRect = filterWrapperRef.current.getBoundingClientRect();
           
-          // Vérifier si le chip n'est pas complètement visible
           const isFullyVisible = 
             chipRect.left >= wrapperRect.left && 
             chipRect.right <= wrapperRect.right;
@@ -240,6 +253,61 @@ export default function NewProducts({ products }) {
     setActiveFilter(filterId);
   };
 
+  // Fonctions pour le swipe/drag
+  const handleMouseDown = (e) => {
+    if (window.innerWidth >= 768) return; // Seulement sur mobile
+    
+    isDragging.current = true;
+    startX.current = e.pageX - filterWrapperRef.current.offsetLeft;
+    scrollLeft.current = filterWrapperRef.current.scrollLeft;
+    filterWrapperRef.current.classList.add('dragging');
+    
+    // Empêcher la sélection de texte pendant le drag
+    e.preventDefault();
+  };
+
+  const handleMouseLeave = () => {
+    isDragging.current = false;
+    filterWrapperRef.current?.classList.remove('dragging');
+  };
+
+  const handleMouseUp = () => {
+    isDragging.current = false;
+    filterWrapperRef.current?.classList.remove('dragging');
+  };
+
+  const handleMouseMove = (e) => {
+    if (!isDragging.current || window.innerWidth >= 768) return;
+    
+    e.preventDefault();
+    const x = e.pageX - filterWrapperRef.current.offsetLeft;
+    const walk = (x - startX.current) * 2; // Vitesse du scroll
+    filterWrapperRef.current.scrollLeft = scrollLeft.current - walk;
+  };
+
+  // Touch events pour mobile
+  const handleTouchStart = (e) => {
+    if (window.innerWidth >= 768) return;
+    
+    isDragging.current = true;
+    startX.current = e.touches[0].pageX - filterWrapperRef.current.offsetLeft;
+    scrollLeft.current = filterWrapperRef.current.scrollLeft;
+    filterWrapperRef.current.classList.add('dragging');
+  };
+
+  const handleTouchMove = (e) => {
+    if (!isDragging.current || window.innerWidth >= 768) return;
+    
+    const x = e.touches[0].pageX - filterWrapperRef.current.offsetLeft;
+    const walk = (x - startX.current) * 2;
+    filterWrapperRef.current.scrollLeft = scrollLeft.current - walk;
+  };
+
+  const handleTouchEnd = () => {
+    isDragging.current = false;
+    filterWrapperRef.current?.classList.remove('dragging');
+  };
+
   return (
     <Section>
       <Center>
@@ -249,7 +317,16 @@ export default function NewProducts({ products }) {
             <Badge>New</Badge>
           </TitleGroup>
           
-          <FilterWrapper ref={filterWrapperRef}>
+          <FilterWrapper 
+            ref={filterWrapperRef}
+            onMouseDown={handleMouseDown}
+            onMouseLeave={handleMouseLeave}
+            onMouseUp={handleMouseUp}
+            onMouseMove={handleMouseMove}
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+          >
             <FilterChip 
               ref={el => filterChipsRef.current["all"] = el}
               active={activeFilter === "all"} 
