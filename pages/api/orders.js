@@ -14,15 +14,27 @@ export default async function handler(req, res) {
   const userEmail = session.user.email;
 
   // ---------------- GET -----------------
-  if (req.method === "GET") {
-    try {
-      const orders = await Order.find({ email: userEmail }).sort({ createdAt: -1 });
-      return res.status(200).json(orders);
-    } catch (err) {
-      console.error("Erreur GET orders:", err);
-      return res.status(500).json({ error: "Erreur GET" });
-    }
+if (req.method === "GET") {
+  try {
+    const orders = await Order.find({ email: userEmail })
+      .sort({ createdAt: -1 });
+
+    const ordersWithFormattedId = orders.map(order => {
+      const orderNumber = `#${order._id.toString().slice(-8)}`;
+      return {
+        ...order.toObject(),
+        orderNumber: orderNumber
+      };
+    });
+
+    return res.status(200).json(ordersWithFormattedId);
+
+  } catch (err) {
+    console.error("Erreur GET orders:", err);
+    return res.status(500).json({ error: "Erreur GET" });
   }
+}
+
 
   // ---------------- POST -----------------
   if (req.method === "POST") {
