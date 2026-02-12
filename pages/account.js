@@ -950,44 +950,32 @@ export default function AccountPage() {
                           </div>
                         </TableCell>
                         <TableCell data-label="Produits">
-                        // Dans account.js - Modification de l'affichage des produits dans le tableau
-<ProductList>
-  {Array.isArray(order.line_items) && order.line_items.length > 0 ? (
-    order.line_items.map((item, i) => {
-      // Calculer si le prix ou la quantité a changé par rapport au panier initial
-      // (Optionnel: si vous stockez l'original)
-      return (
-        <ProductItem key={i}>
-          <ProductImage 
-            src={item.image || "/placeholder.png"} 
-            alt={item.name} 
-          />
-          <ProductText>
-            <p><b>{item.name}</b></p>
-            <p>
-              Qté: <span style={{ 
-                fontWeight: '700', 
-                color: '#2563eb', // Couleur bleue pour montrer la modif
-                fontSize: '14px' 
-              }}>
-                {item.quantity}
-              </span> 
-              × {item.price} DT
-            </p>
-            {/* Si vous voulez ajouter un petit badge "Modifié" */}
-            {order.status !== "En attente" && (
-               <span style={{ fontSize: '10px', color: '#64748b', fontStyle: 'italic' }}>
-                 (Ajusté selon stock)
-               </span>
-            )}
-          </ProductText>
-        </ProductItem>
-      );
-    })
-  ) : (
-    <p style={{ fontSize: '12px', color: '#64748b' }}>Aucun produit</p>
-  )}
-</ProductList>
+                          <ProductList>
+                            {Array.isArray(order.line_items) && order.line_items.length > 0 ? (
+                              order.line_items.map((item, i) => (
+                                <ProductItem key={i}>
+                                  <ProductImage 
+                                    src={item.image || item.price_data?.product_data?.images?.[0] || "/placeholder.png"} 
+                                    alt={item.name} 
+                                    onError={(e) => {
+                                      e.target.src = "/placeholder.png";
+                                    }}
+                                  />
+                                  <ProductText>
+                                    <p><b>{item.name || item.price_data?.product_data?.name || 'Produit'}</b></p>
+                                   
+<p>
+  Qté: {item.quantity} × {item.price?.toFixed(2) || 0} DT
+</p>
+                                 
+                                  </ProductText>
+
+                                </ProductItem>
+                              ))
+                            ) : (
+                              <p style={{ fontSize: '12px', color: '#64748b' }}>Aucun produit</p>
+                            )}
+                          </ProductList>
                         </TableCell>
                         <TableCell data-label="Total">
                           <strong style={{ fontSize: '15px' }}>{order.total || 0} DT</strong>
