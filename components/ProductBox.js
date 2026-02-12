@@ -47,7 +47,8 @@ const ShineEffect = styled.span`
 
 const Card = styled.div`
   background: #fff;
-  border-radius: 14px;
+  border-radius: 20px;
+  width:40px;
   overflow: hidden;
   transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   box-shadow: 0 10px 30px rgba(0,0,0,0.08);
