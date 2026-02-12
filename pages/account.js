@@ -377,6 +377,66 @@ const DeleteHistoryButton = styled.button`
   }
 `;
 
+const ConfirmationModal = styled.div`
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+`;
+
+const ModalContent = styled.div`
+  background: white;
+  padding: 30px;
+  border-radius: 16px;
+  max-width: 400px;
+  width: 90%;
+  text-align: center;
+  box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+`;
+
+const ModalButtons = styled.div`
+  display: flex;
+  gap: 15px;
+  margin-top: 25px;
+  justify-content: center;
+`;
+
+const ConfirmButton = styled.button`
+  padding: 10px 25px;
+  background: #ef4444;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  &:hover {
+    background: #dc2626;
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+`;
+
+const CancelModalButton = styled.button`
+  padding: 10px 25px;
+  background: #e5e7eb;
+  color: #374151;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  &:hover {
+    background: #d1d5db;
+  }
+`;
+
 export default function AccountPage() {
   const { data: session, status } = useSession();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -386,11 +446,12 @@ export default function AccountPage() {
   const [statusFilter, setStatusFilter] = useState('all');
   const [loading, setLoading] = useState(true);
   const [cancellingOrderId, setCancellingOrderId] = useState(null);
+  const [orderToCancel, setOrderToCancel] = useState(null);
   const dropdownRef = useRef(null);
 
   const fetchOrders = async () => {
     try {
-      const ordersRes = await fetch("/api/orders");
+      const ordersRes = await fetch("/api/orders/client");
       if (ordersRes.ok) {
         const ordersData = await ordersRes.json();
         if (Array.isArray(ordersData)) {
@@ -476,22 +537,34 @@ export default function AccountPage() {
 
   const filteredOrders = getFilteredOrders();
 
-  const handleCancelOrder = async (orderId) => {
-    if (!window.confirm("Êtes-vous sûr de vouloir annuler cette commande ?")) return;
+  const handleCancelOrder = async () => {
+    if (!orderToCancel) return;
     
-    setCancellingOrderId(orderId);
+    setCancellingOrderId(orderToCancel);
     
     try {
-      const res = await fetch(`/api/orders/${orderId}`, {
+      const res = await fetch("/api/orders/client", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: "Annulée" })
+        body: JSON.stringify({ 
+          id: orderToCancel, 
+          status: "Annulée" 
+        })
       });
       
       if (res.ok) {
-        toast.success("Commande annulée avec succès");
+        toast.success("✅ Commande annulée avec succès", {
+          position: "top-center",
+          autoClose: 4000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "colored",
+        });
         setAllOrders(prev => prev.map(order => 
-          order._id === orderId ? { ...order, status: "Annulée" } : order
+          order._id === orderToCancel ? { ...order, status: "Annulée" } : order
         ));
       } else {
         const error = await res.json();
@@ -502,6 +575,7 @@ export default function AccountPage() {
       toast.error("Erreur réseau"); 
     } finally {
       setCancellingOrderId(null);
+      setOrderToCancel(null);
     }
   };
 
@@ -514,8 +588,8 @@ export default function AccountPage() {
       });
       
       if (res.ok) {
-        setAllOrders(prev => prev.filter(order => order.status === "En attente"));
         toast.success("Historique supprimé avec succès");
+        setAllOrders(prev => prev.filter(order => order.status === "En attente"));
       } else {
         const error = await res.json();
         toast.error(error.error || "Erreur lors de la suppression");
@@ -856,7 +930,7 @@ export default function AccountPage() {
                             color: '#64748b',
                             fontWeight: '500'
                           }}>
-                            #{order._id?.toString().slice(-8) || 'N/A'}
+                            {order.orderNumber || `#${order._id?.toString().slice(-8) || 'N/A'}`}
                           </span>
                         </TableCell>
                         <TableCell data-label="Date">
@@ -904,7 +978,7 @@ export default function AccountPage() {
                         <TableCell data-label="Actions">
                           {order.status === "En attente" ? (
                             <CancelButton 
-                              onClick={() => handleCancelOrder(order._id)}
+                              onClick={() => setOrderToCancel(order._id)}
                               disabled={cancellingOrderId === order._id}
                             >
                               {cancellingOrderId === order._id ? "Annulation..." : "Annuler"}
@@ -1064,9 +1138,35 @@ export default function AccountPage() {
           </Card>
         )}
 
+        {orderToCancel && (
+          <ConfirmationModal onClick={() => setOrderToCancel(null)}>
+            <ModalContent onClick={(e) => e.stopPropagation()}>
+              <div style={{ fontSize: '48px', marginBottom: '16px' }}>⚠️</div>
+              <h3 style={{ marginBottom: '12px', color: '#1e293b' }}>Confirmer l'annulation</h3>
+              <p style={{ color: '#64748b', marginBottom: '8px' }}>
+                Êtes-vous sûr de vouloir annuler cette commande ?
+              </p>
+              <p style={{ color: '#991b1b', fontSize: '14px', fontWeight: '600' }}>
+                Cette action est irréversible.
+              </p>
+              <ModalButtons>
+                <CancelModalButton onClick={() => setOrderToCancel(null)}>
+                  Non, garder
+                </CancelModalButton>
+                <ConfirmButton 
+                  onClick={handleCancelOrder}
+                  disabled={cancellingOrderId === orderToCancel}
+                >
+                  {cancellingOrderId === orderToCancel ? "Annulation..." : "Oui, annuler"}
+                </ConfirmButton>
+              </ModalButtons>
+            </ModalContent>
+          </ConfirmationModal>
+        )}
+
         <ToastContainer 
-          position="bottom-center"
-          autoClose={3000}
+          position="top-center"
+          autoClose={4000}
           hideProgressBar={false}
           newestOnTop={false}
           closeOnClick
@@ -1074,7 +1174,7 @@ export default function AccountPage() {
           pauseOnFocusLoss
           draggable
           pauseOnHover
-          theme="light"
+          theme="colored"
         />
       </Container>
     </>
