@@ -14,31 +14,29 @@ export default async function handler(req, res) {
   }
   const userEmail = session.user.email;
 
-  // ---------------- GET : Liste des commandes (Client) -----------------
-if (req.method === "GET") {
+ if (req.method === "GET") {
   try {
     const orders = await Order.find({ email: userEmail }).sort({ createdAt: -1 });
 
-    const ordersWithFormattedData = orders.map(order => {
+    const updatedOrders = orders.map(order => {
       const orderObj = order.toObject();
       
-      // حساب المجموع الكلي بناءً على التعديلات التي قام بها الموظف في line_items
+      // إعادة حساب المجموع الكلي بناءً على الكميات الحالية (التي عدلها الموظف)
       const calculatedTotal = orderObj.line_items.reduce((sum, item) => {
-        // نستخدم السعر الموجود في item.price (الذي عدله الموظف)
-        const price = item.price || 0;
+        const price = item.price || (item.price_data?.unit_amount / 100) || 0;
         return sum + (price * item.quantity);
       }, 0);
 
       return {
         ...orderObj,
         orderNumber: `#${order._id.toString().slice(-8)}`,
-        total: calculatedTotal // نرسل المجموع المحسوب الجديد
+        total: calculatedTotal // نرسل القيمة الجديدة للـ Frontend
       };
     });
 
-    return res.status(200).json(ordersWithFormattedData);
+    return res.status(200).json(updatedOrders);
   } catch (err) {
-    return res.status(500).json({ error: "Erreur lors de la récupération" });
+    return res.status(500).json({ error: "Erreur" });
   }
 }
 
