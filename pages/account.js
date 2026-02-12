@@ -10,7 +10,7 @@ import Link from "next/link";
 const Container = styled.div`
   min-height: calc(100vh - 80px);
   padding: 10px 5px;
-  margin-top: 40px;
+margin-top: 60px;
   background-color: #f9fafb;
   @media (min-width: 768px) { padding: 30px; }
 `;
