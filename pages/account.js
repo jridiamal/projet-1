@@ -950,42 +950,45 @@ export default function AccountPage() {
                           </div>
                         </TableCell>
                         <TableCell data-label="Produits">
-  <ProductList>
-    {order.line_items.map((item, i) => {
-      const unitPrice = item.price || (item.price_data?.unit_amount / 100) || 0;
+                        // Dans account.js - Modification de l'affichage des produits dans le tableau
+<ProductList>
+  {Array.isArray(order.line_items) && order.line_items.length > 0 ? (
+    order.line_items.map((item, i) => {
+      // Calculer si le prix ou la quantité a changé par rapport au panier initial
+      // (Optionnel: si vous stockez l'original)
       return (
         <ProductItem key={i}>
-          <ProductImage src={item.image || "/placeholder.png"} />
+          <ProductImage 
+            src={item.image || "/placeholder.png"} 
+            alt={item.name} 
+          />
           <ProductText>
-            <p><b>{item.name || item.productTitle}</b></p>
-            
-            {/* عرض الكمية والسعر الحاليين */}
-            <p style={{ color: '#1e293b', fontWeight: '500' }}>
-              {item.quantity} × {unitPrice} DT
+            <p><b>{item.name}</b></p>
+            <p>
+              Qté: <span style={{ 
+                fontWeight: '700', 
+                color: '#2563eb', // Couleur bleue pour montrer la modif
+                fontSize: '14px' 
+              }}>
+                {item.quantity}
+              </span> 
+              × {item.price} DT
             </p>
-            
-            <p style={{ fontSize: '12px', color: '#2563eb' }}>
-              Sous-total: {(item.quantity * unitPrice).toFixed(2)} DT
-            </p>
+            {/* Si vous voulez ajouter un petit badge "Modifié" */}
+            {order.status !== "En attente" && (
+               <span style={{ fontSize: '10px', color: '#64748b', fontStyle: 'italic' }}>
+                 (Ajusté selon stock)
+               </span>
+            )}
           </ProductText>
         </ProductItem>
       );
-    })}
-  </ProductList>
-</TableCell>
-
-<TableCell data-label="Total">
-  <div style={{ display: 'flex', flexDirection: 'column' }}>
-    <strong style={{ fontSize: '16px', color: '#059669' }}>
-      {order.total.toFixed(2)} DT
-    </strong>
-    {/* علامة توضح للعميل أن الموظف قام بالتعديل */}
-    <span style={{ fontSize: '10px', color: '#64748b' }}>
-      (Calculé selon qte actuelle)
-    </span>
-  </div>
-</TableCell>
-                     
+    })
+  ) : (
+    <p style={{ fontSize: '12px', color: '#64748b' }}>Aucun produit</p>
+  )}
+</ProductList>
+                        </TableCell>
                         <TableCell data-label="Total">
                           <strong style={{ fontSize: '15px' }}>{order.total || 0} DT</strong>
                         </TableCell>
