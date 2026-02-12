@@ -136,7 +136,7 @@ const OrdersTable = styled.table`
   width: 100%;
   border-collapse: collapse;
   margin-top: 15px;
-  @media (max-width: 800px) {
+  @media (max-width: 900px) {
     display: block;
     thead { display: none; }
     tr {
@@ -361,19 +361,6 @@ const DeleteHistoryButton = styled.button`
   }
 `;
 
-const TimeBadge = styled.div`
-  font-size: 11px;
-  color: #92400e;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  background-color: #fef3c7;
-  padding: 3px 10px;
-  border-radius: 12px;
-  align-self: flex-start;
-  margin-top: 6px;
-  font-weight: 500;
-`;
 
 const calculateTimeRemaining = (createdAt) => {
   if (!createdAt) return null;
@@ -603,7 +590,7 @@ export default function AccountPage() {
               style={{ 
                 padding: '12px 24px', 
                 cursor: 'pointer',
-                background: '#4285F4',
+                background: 'primary',
                 color: 'white',
                 border: 'none',
                 borderRadius: '8px',
@@ -885,11 +872,9 @@ export default function AccountPage() {
                             <StatusBadge $status={order.status || "Inconnu"}>
                               {order.status || "Inconnu"}
                             </StatusBadge>
-                            {order.status === "En attente" && timeInfo && (
-                              <TimeBadge>
-                                <span style={{ fontSize: "10px" }}>⏳</span>
-                                {timeInfo}
-                              </TimeBadge>
+                            {order.status === "En attente"  (
+                             
+                             
                             )}
                           </div>
                         </TableCell>
@@ -928,7 +913,7 @@ export default function AccountPage() {
                             <button
                               style={{
                                 padding: '8px 15px',
-                                background: '#dcfce7',
+                                background: 'bg-green-100 text-green-700',
                                 color: '#166534',
                                 border: '1px solid #86efac',
                                 borderRadius: '8px',
@@ -944,7 +929,7 @@ export default function AccountPage() {
                           ) : order.status === "Annulée" ? (
                             <span style={{ 
                               fontSize: '12px', 
-                              color: '#991b1b',
+                              color: 'bg-gray-200 text-gray-500',
                               fontWeight: '600'
                             }}>
                               ❌ Annulée
@@ -952,7 +937,7 @@ export default function AccountPage() {
                           ) : (
                             <span style={{ 
                               fontSize: '12px', 
-                              color: '#065f46',
+                              color: 'bg-purple-100 text-purple-700',
                               fontWeight: '600'       
                             }}>
                               ✅ Récupérée
