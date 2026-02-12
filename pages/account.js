@@ -543,7 +543,7 @@ export default function AccountPage() {
     setCancellingOrderId(orderToCancel);
     
     try {
-      const res = await fetch("/api/orders/client", {
+      const res = await fetch("/api/orders", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ 
