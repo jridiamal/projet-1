@@ -1,4 +1,4 @@
-// api/order/client.js
+// api/order
 import { mongooseConnect } from "@/lib/mongoose";
 import { Order } from "@/models/Order";
 import { getServerSession } from "next-auth/next";
