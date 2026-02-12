@@ -451,7 +451,7 @@ export default function AccountPage() {
 
   const fetchOrders = async () => {
     try {
-      const ordersRes = await fetch("/api/orders/client");
+      const ordersRes = await fetch("/api/orders");
       if (ordersRes.ok) {
         const ordersData = await ordersRes.json();
         if (Array.isArray(ordersData)) {
