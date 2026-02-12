@@ -963,8 +963,13 @@ export default function AccountPage() {
                                   />
                                   <ProductText>
                                     <p><b>{item.name || item.price_data?.product_data?.name || 'Produit'}</b></p>
+                                   
                                     <p>Qté: {item.quantity} × {item.price || (item.price_data?.unit_amount/100) || 0} DT</p>
+                                 <p style={{ fontSize: '11px', color: '#2563eb', fontWeight: 'bold' }}>
+    Sous-total: {(item.quantity * (item.price || (item.price_data?.unit_amount/100) || 0)).toFixed(2)} DT
+  </p>
                                   </ProductText>
+
                                 </ProductItem>
                               ))
                             ) : (

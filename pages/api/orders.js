@@ -14,21 +14,33 @@ export default async function handler(req, res) {
   }
   const userEmail = session.user.email;
 
-  // ---------------- GET : Liste des commandes -----------------
-  if (req.method === "GET") {
-    try {
-      const orders = await Order.find({ email: userEmail }).sort({ createdAt: -1 });
+  // ---------------- GET : Liste des commandes (Client) -----------------
+if (req.method === "GET") {
+  try {
+    const orders = await Order.find({ email: userEmail }).sort({ createdAt: -1 });
 
-      const ordersWithFormattedId = orders.map(order => ({
-        ...order.toObject(),
-        orderNumber: `#${order._id.toString().slice(-8)}`
-      }));
+    const ordersWithFormattedData = orders.map(order => {
+      const orderObj = order.toObject();
+      
+      // حساب المجموع الكلي بناءً على التعديلات التي قام بها الموظف في line_items
+      const calculatedTotal = orderObj.line_items.reduce((sum, item) => {
+        // نستخدم السعر الموجود في item.price (الذي عدله الموظف)
+        const price = item.price || 0;
+        return sum + (price * item.quantity);
+      }, 0);
 
-      return res.status(200).json(ordersWithFormattedId);
-    } catch (err) {
-      return res.status(500).json({ error: "Erreur lors de la récupération" });
-    }
+      return {
+        ...orderObj,
+        orderNumber: `#${order._id.toString().slice(-8)}`,
+        total: calculatedTotal // نرسل المجموع المحسوب الجديد
+      };
+    });
+
+    return res.status(200).json(ordersWithFormattedData);
+  } catch (err) {
+    return res.status(500).json({ error: "Erreur lors de la récupération" });
   }
+}
 
   // ---------------- POST : Création de commande -----------------
   if (req.method === "POST") {
