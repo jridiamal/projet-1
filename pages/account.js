@@ -278,13 +278,13 @@ const StatusBadge = styled.span`
   display: inline-block;
   background: ${props => {
     switch(props.$status) {
-      case "Prête": return "bg-green-100 text-green-700";
-      case "Confirmée": return "bg-blue-100 text-blue-700";
-      case "En cours": return "bg-yellow-100 text-yellow-700";
-      case "En attente": return "bg-red-100 text-red-700";
-      case "Récupérée": return "bg-purple-100 text-purple-700";
-      case "Annulée": return "bg-gray-200 text-gray-500";
-      default: return "bg-gray-100 text-gray-500";
+      case "Prête": return "#dcfce7";
+      case "Confirmée": return "#dbeafe";
+      case "En cours": return "#fef9c3";
+      case "En attente": return "#fee2e2";
+      case "Récupérée": return "#f3e8ff";
+      case "Annulée": return "#e5e7eb";
+      default: return "#f1f5f9";
     }
   }};
   color: ${props => {
@@ -318,6 +318,10 @@ const CancelButton = styled.button`
   @media(min-width:768px){ 
     width: auto; 
     margin-top: 0;
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 `;
 
@@ -381,6 +385,7 @@ export default function AccountPage() {
   const [activeView, setActiveView] = useState('orders');
   const [statusFilter, setStatusFilter] = useState('all');
   const [loading, setLoading] = useState(true);
+  const [cancellingOrderId, setCancellingOrderId] = useState(null);
   const dropdownRef = useRef(null);
 
   const fetchOrders = async () => {
@@ -474,11 +479,13 @@ export default function AccountPage() {
   const handleCancelOrder = async (orderId) => {
     if (!window.confirm("Êtes-vous sûr de vouloir annuler cette commande ?")) return;
     
+    setCancellingOrderId(orderId);
+    
     try {
-      const res = await fetch("/api/orders", {
-        method: "DELETE",
+      const res = await fetch(`/api/orders/${orderId}`, {
+        method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ orderId })
+        body: JSON.stringify({ status: "Annulée" })
       });
       
       if (res.ok) {
@@ -493,6 +500,8 @@ export default function AccountPage() {
     } catch (err) { 
       console.error("Erreur annulation:", err);
       toast.error("Erreur réseau"); 
+    } finally {
+      setCancellingOrderId(null);
     }
   };
 
@@ -500,7 +509,9 @@ export default function AccountPage() {
     if (!window.confirm("Êtes-vous sûr de vouloir supprimer l'historique des commandes terminées ?")) return;
     
     try {
-      const res = await fetch("/api/historique", { method: "DELETE" });
+      const res = await fetch("/api/historique", { 
+        method: "DELETE" 
+      });
       
       if (res.ok) {
         setAllOrders(prev => prev.filter(order => order.status === "En attente"));
@@ -892,8 +903,11 @@ export default function AccountPage() {
                         </TableCell>
                         <TableCell data-label="Actions">
                           {order.status === "En attente" ? (
-                            <CancelButton onClick={() => handleCancelOrder(order._id)}>
-                              Annuler
+                            <CancelButton 
+                              onClick={() => handleCancelOrder(order._id)}
+                              disabled={cancellingOrderId === order._id}
+                            >
+                              {cancellingOrderId === order._id ? "Annulation..." : "Annuler"}
                             </CancelButton>
                           ) : order.status === "Prête" ? (
                             <button
