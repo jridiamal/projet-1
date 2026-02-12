@@ -7,7 +7,7 @@ import { CartContext } from "@/components/CartContext";
 
 const Bg = styled.div`
   width: 100%;
-  min-height: 40vh; 
+  min-height: 30vh; 
   display: flex;
   align-items: center;
   justify-content: center;
