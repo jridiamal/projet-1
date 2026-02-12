@@ -13,7 +13,7 @@ const InactiveColor = "#a0aec0";
 
 const StyledHeader = styled.header`
   position: fixed;
-  top: 10px;
+  top: -10px;
   width: 100%;
   z-index: 1000;
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
