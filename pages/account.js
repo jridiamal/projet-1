@@ -276,16 +276,28 @@ const StatusBadge = styled.span`
   font-size: 12px;
   font-weight: 700;
   display: inline-block;
-  background: ${props => 
-    props.$status === "Prête" ? "#dcfce7" : 
-    props.$status === "Récupérée" ? "#d1fae5" :
-    props.$status === "En attente" ? "#f1f5f9" : 
-    "#fee2e2"};
-  color: ${props => 
-    props.$status === "Prête" ? "#166534" : 
-    props.$status === "Récupérée" ? "#065f46" :
-    props.$status === "En attente" ? "#475569" : 
-    "#991b1b"};
+  background: ${props => {
+    switch(props.$status) {
+      case "Prête": return "bg-green-100 text-green-700";
+      case "Confirmée": return "bg-blue-100 text-blue-700";
+      case "En cours": return "bg-yellow-100 text-yellow-700";
+      case "En attente": return "bg-red-100 text-red-700";
+      case "Récupérée": return "bg-purple-100 text-purple-700";
+      case "Annulée": return "bg-gray-200 text-gray-500";
+      default: return "bg-gray-100 text-gray-500";
+    }
+  }};
+  color: ${props => {
+    switch(props.$status) {
+      case "Prête": return "#166534";
+      case "Confirmée": return "#1e40af";
+      case "En cours": return "#854d0e";
+      case "En attente": return "#991b1b";
+      case "Récupérée": return "#6b21a8";
+      case "Annulée": return "#6b7280";
+      default: return "#475569";
+    }
+  }};
 `;
 
 const CancelButton = styled.button`
@@ -361,23 +373,6 @@ const DeleteHistoryButton = styled.button`
   }
 `;
 
-
-const calculateTimeRemaining = (createdAt) => {
-  if (!createdAt) return null;
-  
-  const created = new Date(createdAt);
-  const now = new Date();
-  const diffMs = now - created;
-  const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
-  
-  if (diffHours < 24) {
-    return `Il y a ${diffHours}h`;
-  } else {
-    const diffDays = Math.floor(diffHours / 24);
-    return `Il y a ${diffDays} jour${diffDays > 1 ? 's' : ''}`;
-  }
-};
-
 export default function AccountPage() {
   const { data: session, status } = useSession();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -439,7 +434,6 @@ export default function AccountPage() {
 
     loadData();
     
-    // Rafraîchir périodiquement les favoris (toutes les 10 secondes)
     const intervalId = setInterval(() => {
       if (status === "authenticated" && activeView === 'favoris') {
         fetchWishlist();
@@ -449,7 +443,6 @@ export default function AccountPage() {
     return () => clearInterval(intervalId);
   }, [status, activeView]);
 
-  // Écouter les événements de mise à jour des favoris
   useEffect(() => {
     const handleWishlistUpdate = () => {
       if (status === "authenticated") {
@@ -531,7 +524,6 @@ export default function AccountPage() {
       if (res.ok) {
         setWishlist(prev => prev.filter(item => item.product._id !== productId));
         toast.success("Produit retiré des favoris");
-        // Émettre l'événement pour mettre à jour les autres composants
         window.dispatchEvent(new CustomEvent('wishlist-updated'));
       } else {
         const error = await res.json();
@@ -590,13 +582,12 @@ export default function AccountPage() {
               style={{ 
                 padding: '12px 24px', 
                 cursor: 'pointer',
-                background: 'primary',
+                background: '#2563eb',
                 color: 'white',
                 border: 'none',
                 borderRadius: '8px',
                 fontSize: '16px',
                 fontWeight: '600',
-                margin: '10px 0',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -845,7 +836,6 @@ export default function AccountPage() {
                 </thead>
                 <tbody>
                   {filteredOrders.map(order => {
-                    const timeInfo = calculateTimeRemaining(order.createdAt);
                     return (
                       <tr key={order._id}>
                         <TableCell data-label="N° Commande">
@@ -872,10 +862,6 @@ export default function AccountPage() {
                             <StatusBadge $status={order.status || "Inconnu"}>
                               {order.status || "Inconnu"}
                             </StatusBadge>
-                            {order.status === "En attente"  (
-                             
-                             
-                            )}
                           </div>
                         </TableCell>
                         <TableCell data-label="Produits">
@@ -913,7 +899,7 @@ export default function AccountPage() {
                             <button
                               style={{
                                 padding: '8px 15px',
-                                background: 'bg-green-100 text-green-700',
+                                background: '#dcfce7',
                                 color: '#166534',
                                 border: '1px solid #86efac',
                                 borderRadius: '8px',
@@ -929,7 +915,7 @@ export default function AccountPage() {
                           ) : order.status === "Annulée" ? (
                             <span style={{ 
                               fontSize: '12px', 
-                              color: 'bg-gray-200 text-gray-500',
+                              color: '#6b7280',
                               fontWeight: '600'
                             }}>
                               ❌ Annulée
@@ -937,7 +923,7 @@ export default function AccountPage() {
                           ) : (
                             <span style={{ 
                               fontSize: '12px', 
-                              color: 'bg-purple-100 text-purple-700',
+                              color: '#6b21a8',
                               fontWeight: '600'       
                             }}>
                               ✅ Récupérée
