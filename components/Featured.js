@@ -19,7 +19,7 @@ const Bg = styled.div`
   background: radial-gradient(circle, rgba(127, 123, 209, 1) 0%, rgba(245, 240, 240, 1) 100%);
 
   @media screen and (min-width: 768px) {
-    min-height: 65vh;
+    min-height: 50vh;
     padding: 80px 40px;
   }
 `;
