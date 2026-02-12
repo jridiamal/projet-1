@@ -5,11 +5,34 @@ import { AnimationContextProvider } from "@/components/AnimationContext";
 import FlyAnimation from "@/components/FlyAnimation"; 
 
 const GlobalStyles = createGlobalStyle`
-  
+  *, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
   html, body {
-    max-width: 100vw;
+    width: 100%;
+    min-height: 100vh;
     overflow-x: hidden; 
-    font-size: 16px;    
+    font-size: 16px;
+    font-family: 'Inter', sans-serif;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  #__next {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  main {
+    flex: 1;
+    width: 100%;
   }
 
   input, button, select {
@@ -18,15 +41,17 @@ const GlobalStyles = createGlobalStyle`
 `;
 
 export default function App({ Component, pageProps }) {
-  return (
-    <SessionProvider session={pageProps.session}>
-      <GlobalStyles />
-      <CartContextProvider>
-          <AnimationContextProvider> 
-              <Component {...pageProps} />
-              <FlyAnimation /> 
-          </AnimationContextProvider>
-      </CartContextProvider>
-    </SessionProvider>
-  );
+  return (
+    <SessionProvider session={pageProps.session}>
+      <GlobalStyles />
+      <CartContextProvider>
+        <AnimationContextProvider> 
+          <main>
+            <Component {...pageProps} />
+          </main>
+          <FlyAnimation /> 
+        </AnimationContextProvider>
+      </CartContextProvider>
+    </SessionProvider>
+  );
 }
