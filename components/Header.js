@@ -16,6 +16,7 @@ const StyledHeader = styled.header`
   top: 0;
   width: 100%;
   z-index: 1000;
+  background-color: "rgba(255, 255, 255, 0.85)";
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   background-color: ${(props) =>
     props.scrolled ? "rgba(255, 255, 255, 0.85)" : "transparent"};
