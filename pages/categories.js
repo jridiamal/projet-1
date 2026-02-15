@@ -11,7 +11,7 @@ import { motion, AnimatePresence } from "framer-motion";
 const PageWrapper = styled.div`
   background-color: #f5f5f7;
   min-height: 100vh;
-margin-top: 50px;
+margin-top: 60px;
   padding: 20px 0;
 `;
 
