@@ -9,6 +9,7 @@ const ProductSchema = new Schema(
     reference: { type: String, required: true },
     category: { type: Schema.Types.ObjectId, ref: "Category" },
     properties: {
+      type: Object, // تولي Object ديناميكي يقبل كل شيء
       colorVariants: [
         {
           color: String,
