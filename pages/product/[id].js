@@ -15,8 +15,10 @@ import { toast } from "react-toastify";
 const accent = "#5542F6";
 
 const Page = styled.div`
-  background: #f9fafb;
+ background-color: #f5f5f7;
   min-height: 100vh;
+  margin-top: 60px;
+  padding: 20px 0;
 `;
 
 const Grid = styled.div`
