@@ -8,8 +8,11 @@ const ProductSchema = new Schema(
     images: [{ type: String }],
     reference: { type: String, required: true },
     category: { type: Schema.Types.ObjectId, ref: "Category" },
-    properties: {
-      type: Object, // تولي Object ديناميكي يقبل كل شيء
+    // هوني التغيير الصحيح
+    properties: { 
+      type: Object, 
+      default: {} ,
+   
       colorVariants: [
         {
           color: String,
