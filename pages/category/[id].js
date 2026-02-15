@@ -14,14 +14,13 @@ const CategoryHeader = styled.div`
   align-items: center;
   gap: 15px;
   margin-top: 60px;
-  margin-bottom: 30px;
 `;
 
 const PrimaryBlue = "#007bff";
 
 const BackArrow = styled(Link)`
   text-decoration: none;
-  font-size: 2.2rem;
+  font-size: 1.2rem;
   color: ${PrimaryBlue};
   font-weight: 700;
   line-height: 1;
