@@ -16,9 +16,8 @@ const accent = "#5542F6";
 
 const Page = styled.div`
  background-color: #f5f5f7;
-  min-height: 100vh;
   margin-top: 60px;
-  padding: 20px 0;
+padding: 20px 0;
 `;
 
 const Grid = styled.div`
@@ -299,7 +298,6 @@ export default function ProductPage({ product, recommended }) {
           <Box initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }}>
             <Title>{product.title}</Title>
             <Desc>{product.description}</Desc>
-            <Price>{product.price.toFixed(2)} DT <span>(HT)</span></Price>
 
             {hasColors && (
               <>
@@ -338,6 +336,7 @@ export default function ProductPage({ product, recommended }) {
                         Couleur: <strong>{currentVariant.color}</strong>
                       </span>
                     )}
+                    <Price>{product.price.toFixed(2)} DT <span>(HT)</span></Price>
                   </p>
                 )}
               </>

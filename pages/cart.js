@@ -445,7 +445,6 @@ export default function CartPage() {
                 </svg>
                 <h3>Commande Confirmée !</h3>
                 <p>Votre commande a été passée avec succès.</p>
-                <p><strong>Numéro de commande:</strong> {orderNumber}</p>
                 <p>Nous vous contacterons bientôt pour la livraison.</p>
                 <p>Un email de confirmation a été envoyé à {email}</p>
                 <Button 

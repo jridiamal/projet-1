@@ -11,7 +11,7 @@ const PageWrapper = styled.div`
   background-color: #f5f5f7;
   min-height: 100vh;
   margin-top: 60px;
-  padding: 20px 0;
+padding: 20px 0;
 `;
 
 const CategorySection = styled.section`
