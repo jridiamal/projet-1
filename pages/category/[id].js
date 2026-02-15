@@ -13,7 +13,7 @@ const CategoryHeader = styled.div`
   display: flex;
   align-items: center;
   gap: 15px;
-  margin-top: 40px;
+  margin-top: 50px;
   margin-bottom: 30px;
 `;
 
