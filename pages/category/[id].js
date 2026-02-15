@@ -10,12 +10,11 @@ import Link from "next/link";
 // --- STYLES ---
 
 const CategoryHeader = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 15px;
+ background-color: #f5f5f7;
+  min-height: 100vh;
   margin-top: 60px;
+  padding: 20px 0;
 `;
-
 const PrimaryBlue = "#007bff";
 
 const BackArrow = styled(Link)`
