@@ -1,114 +1,88 @@
 "use client";
-
 import Header from "@/components/Header";
 import Center from "@/components/Center";
 import styled from "styled-components";
 import Link from "next/link";
-import ProductBox from "@/components/ProductBox"; 
+import ProductBox from "@/components/ProductBox";
 
-// --- Styled Components ---
 const PageWrapper = styled.div`
   background-color: #f5f5f7;
   min-height: 100vh;
   margin-top: 60px;
-padding: 20px 0;
+  padding: 20px 0;
 `;
 
 const CategorySection = styled.section`
-  padding-top: 50px;
-  margin-bottom: 30px;
+  padding: 40px 0;
+  border-bottom: 1px solid #eee;
 `;
 
 const CategoryHeader = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   margin-bottom: 25px;
-`;
-
-const PrimaryBlue = "#007bff";
-
-const BackArrow = styled(Link)`
-  text-decoration: none;
-  font-size: 1.8rem;
-  color: ${PrimaryBlue};
-  font-weight: 700;
-  transition: transform 0.2s;
-  display: flex;
-  align-items: center;
-  &:hover { transform: translateX(-5px); }
 `;
 
 const SectionTitle = styled.h2`
   font-size: 2.2rem;
   font-weight: 800;
-  margin: 0;
   color: #1d1d1f;
-  flex-grow: 1;
-  margin-left: 15px;
+  margin-bottom: 15px;
 `;
 
-const ShowAllLink = styled(Link)`
-  color: ${PrimaryBlue};
+const SubCatsGrid = styled.div`
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 30px;
+`;
+
+const SubCatLink = styled(Link)`
+  background: #fff;
+  border: 1px solid #d2d2d7;
+  padding: 10px 20px;
+  border-radius: 25px;
   text-decoration: none;
-  font-weight: 600;
-  &:hover { text-decoration: underline; }
+  color: #1d1d1f;
+  font-weight: 500;
+  font-size: 0.95rem;
+  transition: all 0.2s;
+  &:hover {
+    border-color: #007bff;
+    color: #007bff;
+    background: #f0f7ff;
+  }
 `;
 
 const ProductsGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 25px;
 `;
 
-const ShowMoreCard = styled(Link)`
-  background: #e8e8ed;
-  border-radius: 20px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-  color: #424245;
-  font-weight: 700;
-  gap: 10px;
-  min-height: 350px;
-  transition: all 0.3s ease;
-  &:hover { 
-    background: #d2d2d7; 
-    color: #000; 
-    transform: translateY(-5px);
-  }
-`;
-
-// --- Main Component ---
-export default function CategoriesPage({ categoriesWithProducts = [] }) {
+export default function CategoriesPage({ mainCategories = [] }) {
   return (
     <PageWrapper>
       <Header />
       <Center>
-        {categoriesWithProducts.map((cat, index) => (
+        {mainCategories.map((cat) => (
           <CategorySection key={cat._id}>
             <CategoryHeader>
-              {index === 0 && <BackArrow href={"/"}>←</BackArrow>}
               <SectionTitle>{cat.name}</SectionTitle>
-              <ShowAllLink href={`/category/${cat._id}`}>Voir tout</ShowAllLink>
+              {/* عرض الفروع كأزرار تحت العنوان */}
+              {cat.subCategories?.length > 0 && (
+                <SubCatsGrid>
+                  {cat.subCategories.map(sub => (
+                    <SubCatLink key={sub._id} href={`/category/${sub._id}`}>
+                      {sub.name}
+                    </SubCatLink>
+                  ))}
+                </SubCatsGrid>
+              )}
             </CategoryHeader>
 
             <ProductsGrid>
-              {/* عرض المنتجات باستخدام الـ ProductBox الموحد */}
               {cat.products.map(product => (
                 <ProductBox key={product._id} {...product} />
               ))}
-
-              {/* كارت "اكتشف المزيد" في آخر كل قسم */}
-              <ShowMoreCard href={`/category/${cat._id}`}>
-                <span>Découvrir plus</span>
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="5" y1="12" x2="19" y2="12"></line>
-                  <polyline points="12 5 19 12 12 19"></polyline>
-                </svg>
-              </ShowMoreCard>
             </ProductsGrid>
           </CategorySection>
         ))}
@@ -117,42 +91,38 @@ export default function CategoriesPage({ categoriesWithProducts = [] }) {
   );
 }
 
-// --- Server Side Data Fetching ---
 export async function getServerSideProps() {
-    const { mongooseConnect } = require("@/lib/mongoose");
-    const { Category } = require("@/models/Category");
-    const { Product } = require("@/models/Product");
+  const { mongooseConnect } = require("@/lib/mongoose");
+  const { Category } = require("@/models/Category");
+  const { Product } = require("@/models/Product");
 
-    await mongooseConnect();
-    
-    // جلب جميع الأصناف
-    const categories = await Category.find();
-    const categoriesWithProducts = [];
+  await mongooseConnect();
 
-    for (const cat of categories) {
-        // جلب الأصناف الفرعية (Sub-categories)
-        const subCats = await Category.find({parent: cat._id});
-        const catIds = [cat._id, ...subCats.map(c => c._id)];
+  const categories = await Category.find({ parent: null });
+  const mainCategoriesData = [];
 
-        // جلب آخر 3 منتجات تابعة لهذا الصنف أو فروعه
-        const products = await Product.find({ category: {$in: catIds} }, null, { 
-            limit: 3, 
-            sort: { '_id': -1 } 
-        });
+  for (const mainCat of categories) {
+    const subCats = await Category.find({ parent: mainCat._id });
+    const catIds = [mainCat._id, ...subCats.map(s => s._id)];
 
-        // لا نظهر القسم إلا إذا كان يحتوي على منتجات
-        if (products.length > 0) {
-            categoriesWithProducts.push({
-                _id: cat._id.toString(),
-                name: cat.name,
-                products: JSON.parse(JSON.stringify(products)),
-            });
-        }
+    const products = await Product.find({ category: { $in: catIds } }, null, {
+      limit: 4,
+      sort: { '_id': -1 }
+    });
+
+    if (products.length > 0) {
+      mainCategoriesData.push({
+        _id: mainCat._id.toString(),
+        name: mainCat.name,
+        subCategories: JSON.parse(JSON.stringify(subCats)),
+        products: JSON.parse(JSON.stringify(products)),
+      });
     }
+  }
 
-    return { 
-      props: { 
-        categoriesWithProducts: JSON.parse(JSON.stringify(categoriesWithProducts)) 
-      } 
-    };
+  return {
+    props: {
+      mainCategories: JSON.parse(JSON.stringify(mainCategoriesData)),
+    }
+  };
 }
