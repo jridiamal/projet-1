@@ -25,20 +25,16 @@ const CategoryContainer = styled.div`
   }
 `;
 
-// --- Sidebar des sous-catégories ---
+// --- Sidebar sans box ---
 const Sidebar = styled.aside`
   flex: 0 0 280px;
-  background: white;
-  border-radius: 16px;
-  padding: 20px;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+  padding: 20px 0;          /* suppression du fond, bordure, ombre */
   align-self: start;
-  transition: all 0.3s ease;
 
   @media (max-width: 768px) {
     flex: auto;
     width: 100%;
-    padding: 15px;
+    padding: 15px 0;
   }
 `;
 
@@ -75,6 +71,7 @@ const SubCategoryList = styled.ul`
   }
 `;
 
+// Items de sous-catégorie sans fond, seulement un indicateur de couleur pour l'actif
 const SubCategoryItem = styled.li`
   margin-bottom: 8px;
 
@@ -82,26 +79,26 @@ const SubCategoryItem = styled.li`
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 12px 15px;
-    border-radius: 12px;
-    background: ${({ active }) => (active ? '#007bff' : '#f8f9fa')};
-    color: ${({ active }) => (active ? 'white' : '#333')};
+    padding: 8px 12px;          /* moins de padding pour un look plus léger */
+    border-radius: 8px;          /* un léger arrondi mais sans fond */
+    color: ${({ active }) => (active ? '#007bff' : '#333')};
+    font-weight: ${({ active }) => (active ? '600' : '400')};
     text-decoration: none;
-    font-weight: 500;
     transition: all 0.2s;
 
     &:hover {
-      background: ${({ active }) => (active ? '#007bff' : '#e9ecef')};
-      transform: translateX(5px);
+      color: #007bff;
+      background-color: rgba(0,123,255,0.05); /* très léger au survol seulement */
     }
 
     .count {
       margin-left: auto;
-      background: ${({ active }) => (active ? 'rgba(255,255,255,0.2)' : '#ddd')};
+      background: #e9ecef;        /* fond léger pour le compteur */
       padding: 2px 8px;
       border-radius: 20px;
       font-size: 0.75rem;
-      font-weight: 600;
+      color: #495057;
+      font-weight: 500;
     }
   }
 `;
@@ -183,13 +180,21 @@ const SortBar = styled.div`
   }
 `;
 
+// --- Produits en flexbox (flex-direction: row par défaut) ---
 const ProductsGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 25px;
 
+  & > * {
+    flex: 0 0 auto;
+    width: 240px;                 /* largeur fixe pour chaque produit */
+  }
+
   @media (max-width: 480px) {
-    grid-template-columns: 1fr;
+    & > * {
+      width: 100%;                /* pleine largeur sur mobile */
+    }
   }
 `;
 
@@ -206,7 +211,7 @@ export default function CategoryPage({ category, subCategories, products, active
   const [sort, setSort] = useState('default');
   const [sidebarOpen, setSidebarOpen] = useState(false); // pour mobile
 
-  // Gestion du tri (ici simple tri côté client, mais vous pouvez faire une requête serveur)
+  // Tri des produits (identique)
   const sortedProducts = [...products];
   if (sort === 'priceAsc') {
     sortedProducts.sort((a, b) => a.price - b.price);
@@ -218,10 +223,9 @@ export default function CategoryPage({ category, subCategories, products, active
     sortedProducts.sort((a, b) => b.title.localeCompare(a.title));
   }
 
-  // Compter les produits par sous-catégorie (pour affichage)
-  // Note: ces données pourraient être fournies par le serveur pour éviter de recompter
+  // Comptage des produits par sous-catégorie
   const getProductCount = (subId) => {
-    if (!subId) return products.length; // pour "Tous les produits"
+    if (!subId) return products.length;
     return products.filter(p => p.category?.toString() === subId).length;
   };
 
@@ -230,7 +234,7 @@ export default function CategoryPage({ category, subCategories, products, active
       <Header />
       <Center>
         <CategoryContainer>
-          {/* Sidebar */}
+          {/* Sidebar sans box */}
           <Sidebar>
             <SidebarHeader onClick={() => setSidebarOpen(!sidebarOpen)}>
               <h3>Sous-catégories</h3>
@@ -248,7 +252,6 @@ export default function CategoryPage({ category, subCategories, products, active
               {subCategories.map((sub) => (
                 <SubCategoryItem key={sub._id} active={activeSubId === sub._id}>
                   <Link href={`/category/${category._id}?sub=${sub._id}`}>
-                    {/* Si vous avez une image pour la sous-catégorie, vous pouvez l'afficher ici */}
                     {sub.image && <img src={sub.image} alt="" width="24" height="24" style={{ borderRadius: '4px' }} />}
                     <span>{sub.name}</span>
                     <span className="count">{getProductCount(sub._id)}</span>
@@ -297,7 +300,7 @@ export default function CategoryPage({ category, subCategories, products, active
   );
 }
 
-// --- getServerSideProps (identique à avant, mais on peut ajouter le comptage si besoin) ---
+// --- getServerSideProps inchangé ---
 export async function getServerSideProps(context) {
   const { mongooseConnect } = require('@/lib/mongoose');
   const { Category } = require('@/models/Category');
@@ -321,9 +324,6 @@ export async function getServerSideProps(context) {
   const products = await Product.find({ category: targetCategoryId })
     .sort({ createdAt: -1 })
     .lean();
-
-  // Optionnel : pour chaque sous-catégorie, on pourrait compter les produits
-  // Mais on le fait côté client dans cet exemple (simplicité)
 
   return {
     props: {
