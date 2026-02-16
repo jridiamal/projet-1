@@ -9,7 +9,7 @@ import styled from 'styled-components';
 // --- Styles ---
 const PageWrapper = styled.div`
   background-color: #f5f5f7;
-  min-height: 90vh;
+  min-height: 100vh;
   margin-top: 60px;
   padding: 20px 0;
 `;
@@ -208,7 +208,7 @@ export default function CategoryPage({
             </CategoryHeader>
 
               <Sidebar>
-            <SidebarHeader >
+            <SidebarHeader onClick={() => setSidebarOpen(!sidebarOpen)}>
             </SidebarHeader>
             <SubCategoryList $isOpen={sidebarOpen}>
               <SubCategoryItem active={!activeSubId}>
