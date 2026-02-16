@@ -1,12 +1,12 @@
 import { useRouter } from 'next/router';
 import Link from 'next/link';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Header from '@/components/Header';
 import Center from '@/components/Center';
 import ProductBox from '@/components/ProductBox';
 import styled from 'styled-components';
 
-// --- Styles avec adaptation mobile ---
+// --- Styles (design épuré, sans box, produits en flex) ---
 const PageWrapper = styled.div`
   background-color: #f5f5f7;
   min-height: 100vh;
@@ -25,10 +25,10 @@ const CategoryContainer = styled.div`
   }
 `;
 
-// --- Sidebar sans box ---
+// Sidebar sans aucun fond, bordure ou ombre
 const Sidebar = styled.aside`
   flex: 0 0 280px;
-  padding: 20px 0;          /* suppression du fond, bordure, ombre */
+  padding: 20px 0;
   align-self: start;
 
   @media (max-width: 768px) {
@@ -71,7 +71,7 @@ const SubCategoryList = styled.ul`
   }
 `;
 
-// Items de sous-catégorie sans fond, seulement un indicateur de couleur pour l'actif
+// Item sans fond, seulement un changement de couleur pour l'actif
 const SubCategoryItem = styled.li`
   margin-bottom: 8px;
 
@@ -79,8 +79,8 @@ const SubCategoryItem = styled.li`
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 8px 12px;          /* moins de padding pour un look plus léger */
-    border-radius: 8px;          /* un léger arrondi mais sans fond */
+    padding: 8px 12px;
+    border-radius: 8px;
     color: ${({ active }) => (active ? '#007bff' : '#333')};
     font-weight: ${({ active }) => (active ? '600' : '400')};
     text-decoration: none;
@@ -88,12 +88,12 @@ const SubCategoryItem = styled.li`
 
     &:hover {
       color: #007bff;
-      background-color: rgba(0,123,255,0.05); /* très léger au survol seulement */
+      background-color: rgba(0, 123, 255, 0.05);
     }
 
     .count {
       margin-left: auto;
-      background: #e9ecef;        /* fond léger pour le compteur */
+      background: #e9ecef;
       padding: 2px 8px;
       border-radius: 20px;
       font-size: 0.75rem;
@@ -103,7 +103,7 @@ const SubCategoryItem = styled.li`
   }
 `;
 
-// --- Contenu principal ---
+// Contenu principal
 const MainContent = styled.main`
   flex: 1;
 `;
@@ -166,7 +166,8 @@ const SortBar = styled.div`
     outline: none;
     transition: border 0.2s;
 
-    &:hover, &:focus {
+    &:hover,
+    &:focus {
       border-color: #007bff;
     }
   }
@@ -180,7 +181,7 @@ const SortBar = styled.div`
   }
 `;
 
-// --- Produits en flexbox (flex-direction: row par défaut) ---
+// Grille de produits en flexbox (les uns à côté des autres)
 const ProductsGrid = styled.div`
   display: flex;
   flex-wrap: wrap;
@@ -188,12 +189,12 @@ const ProductsGrid = styled.div`
 
   & > * {
     flex: 0 0 auto;
-    width: 240px;                 /* largeur fixe pour chaque produit */
+    width: 240px; // Ajustez selon la largeur souhaitée
   }
 
   @media (max-width: 480px) {
     & > * {
-      width: 100%;                /* pleine largeur sur mobile */
+      width: 100%;
     }
   }
 `;
@@ -206,12 +207,18 @@ const NoProducts = styled.p`
 `;
 
 // --- Composant principal ---
-export default function CategoryPage({ category, subCategories, products, activeSubId }) {
+export default function CategoryPage({
+  category,
+  subCategories,
+  products,
+  activeSubId,
+  counts,
+}) {
   const router = useRouter();
   const [sort, setSort] = useState('default');
   const [sidebarOpen, setSidebarOpen] = useState(false); // pour mobile
 
-  // Tri des produits (identique)
+  // Tri des produits (côté client)
   const sortedProducts = [...products];
   if (sort === 'priceAsc') {
     sortedProducts.sort((a, b) => a.price - b.price);
@@ -223,18 +230,12 @@ export default function CategoryPage({ category, subCategories, products, active
     sortedProducts.sort((a, b) => b.title.localeCompare(a.title));
   }
 
-  // Comptage des produits par sous-catégorie
-  const getProductCount = (subId) => {
-    if (!subId) return products.length;
-    return products.filter(p => p.category?.toString() === subId).length;
-  };
-
   return (
     <PageWrapper>
       <Header />
       <Center>
         <CategoryContainer>
-          {/* Sidebar sans box */}
+          {/* Sidebar des sous-catégories */}
           <Sidebar>
             <SidebarHeader onClick={() => setSidebarOpen(!sidebarOpen)}>
               <h3>Sous-catégories</h3>
@@ -243,18 +244,29 @@ export default function CategoryPage({ category, subCategories, products, active
               </span>
             </SidebarHeader>
             <SubCategoryList $isOpen={sidebarOpen}>
+              {/* Lien "Tous les produits" */}
               <SubCategoryItem active={!activeSubId}>
                 <Link href={`/category/${category._id}`}>
                   <span>Tous les produits</span>
-                  <span className="count">{getProductCount(null)}</span>
+                  <span className="count">{counts.total}</span>
                 </Link>
               </SubCategoryItem>
+
+              {/* Liste des sous-catégories */}
               {subCategories.map((sub) => (
                 <SubCategoryItem key={sub._id} active={activeSubId === sub._id}>
                   <Link href={`/category/${category._id}?sub=${sub._id}`}>
-                    {sub.image && <img src={sub.image} alt="" width="24" height="24" style={{ borderRadius: '4px' }} />}
+                    {sub.image && (
+                      <img
+                        src={sub.image}
+                        alt=""
+                        width="24"
+                        height="24"
+                        style={{ borderRadius: '4px' }}
+                      />
+                    )}
                     <span>{sub.name}</span>
-                    <span className="count">{getProductCount(sub._id)}</span>
+                    <span className="count">{counts[sub._id] || 0}</span>
                   </Link>
                 </SubCategoryItem>
               ))}
@@ -265,7 +277,8 @@ export default function CategoryPage({ category, subCategories, products, active
           <MainContent>
             <CategoryHeader>
               <Breadcrumb>
-                <Link href="/">Accueil</Link> / <Link href="/categories">Categories</Link> / {category.name}
+                <Link href="/">Accueil</Link> /{' '}
+                <Link href="/categories">Catégories</Link> / {category.name}
               </Breadcrumb>
               <CategoryTitle>{category.name}</CategoryTitle>
               {category.description && (
@@ -275,7 +288,11 @@ export default function CategoryPage({ category, subCategories, products, active
 
             <SortBar>
               <label htmlFor="sort">Trier par :</label>
-              <select id="sort" value={sort} onChange={(e) => setSort(e.target.value)}>
+              <select
+                id="sort"
+                value={sort}
+                onChange={(e) => setSort(e.target.value)}
+              >
                 <option value="default">Par défaut</option>
                 <option value="priceAsc">Prix croissant</option>
                 <option value="priceDesc">Prix décroissant</option>
@@ -300,7 +317,7 @@ export default function CategoryPage({ category, subCategories, products, active
   );
 }
 
-// --- getServerSideProps inchangé ---
+// --- Récupération des données côté serveur ---
 export async function getServerSideProps(context) {
   const { mongooseConnect } = require('@/lib/mongoose');
   const { Category } = require('@/models/Category');
@@ -311,26 +328,52 @@ export async function getServerSideProps(context) {
   const { id } = context.query;
   const subId = context.query.sub || null;
 
+  // Récupérer la catégorie principale
   const category = await Category.findById(id).lean();
   if (!category) return { notFound: true };
 
+  // Récupérer les sous-catégories directes
   const subCategories = await Category.find({ parent: id }).lean();
+  const subIds = subCategories.map((s) => s._id.toString());
 
-  let targetCategoryId = id;
-  if (subId && subCategories.some(sub => sub._id.toString() === subId)) {
-    targetCategoryId = subId;
+  // Définir le filtre produits en fonction de la sous-catégorie active
+  let productFilter = {};
+  if (subId && subIds.includes(subId)) {
+    // Une sous-catégorie spécifique est sélectionnée
+    productFilter = { category: subId };
+  } else {
+    // Aucune sous-catégorie sélectionnée → tous les produits de la catégorie parente et de ses sous-catégories
+    productFilter = { category: { $in: [id, ...subIds] } };
   }
 
-  const products = await Product.find({ category: targetCategoryId })
+  // Récupérer les produits à afficher (selon le filtre)
+  const targetProducts = await Product.find(productFilter)
     .sort({ createdAt: -1 })
     .lean();
+
+  // Calculer les compteurs pour la sidebar (tous les produits de la catégorie, y compris sous-catégories)
+  const allProducts = await Product.find({
+    category: { $in: [id, ...subIds] },
+  }).lean();
+
+  const counts = { total: 0 };
+  allProducts.forEach((p) => {
+    const catId = p.category?.toString();
+    // Incrémenter le total
+    counts.total = (counts.total || 0) + 1;
+    // Si c'est une sous-catégorie, incrémenter son compteur
+    if (subIds.includes(catId)) {
+      counts[catId] = (counts[catId] || 0) + 1;
+    }
+  });
 
   return {
     props: {
       category: JSON.parse(JSON.stringify(category)),
       subCategories: JSON.parse(JSON.stringify(subCategories)),
-      products: JSON.parse(JSON.stringify(products)),
+      products: JSON.parse(JSON.stringify(targetProducts)),
       activeSubId: subId || null,
+      counts, // ex: { total: 12, 'subCatId1': 5, 'subCatId2': 7 }
     },
   };
 }
