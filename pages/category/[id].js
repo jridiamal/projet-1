@@ -23,7 +23,7 @@ const CategoryContainer = styled.div`
 
   @media (max-width: 768px) {
     flex-direction: column; /* Twalli vertical ken fel mobile */
-    gap: 15px;
+    gap: 12px;
   }
 `;
 
@@ -31,7 +31,7 @@ const Sidebar = styled.aside`
   flex: 0 0 250px; /* Largeur fixe lel sidebar */
   position: sticky;
   top: 80px;
-  left: -10px; / */
+  left:10px; /* Tab9a tab3a fiki ki ta3mel scroll */
   
   @media (max-width: 768px) {
     flex: auto;
@@ -210,7 +210,7 @@ export default function CategoryPage({
               <Sidebar>
             
             <SubCategoryList>
-              <SubCategoryItem>
+              <SubCategoryItem active={!activeSubId}>
                 <Link href={`/category/${category._id}`}>
                   <span>Tous les produits</span>
                   <span className="count">{counts.total}</span>
