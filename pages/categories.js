@@ -9,13 +9,13 @@ import ProductBox from "@/components/ProductBox";
 // --- Styled Components ---
 
 const PageWrapper = styled.div`
-  background-color: #fbfbfd; /* Apple-like off-white */
+  background-color: #fbfbfd;
   min-height: 100vh;
-  padding-bottom: 50px;
+  padding-bottom: 80px;
 `;
 
 const CategorySection = styled.section`
-  padding: 40px 0;
+  padding: 50px 0 20px 0;
   border-bottom: 1px solid #e5e5e7;
   &:last-child { border-bottom: none; }
 `;
@@ -24,96 +24,116 @@ const CategoryHeader = styled.div`
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  margin-bottom: 20px;
-  padding: 0 10px;
+  margin-bottom: 15px;
+  padding: 0 5px;
 `;
 
 const SectionTitle = styled.h2`
-  font-size: 1.8rem;
+  font-size: 2rem;
   font-weight: 700;
   color: #1d1d1f;
   margin: 0;
   letter-spacing: -0.5px;
-  
-  @media screen and (max-width: 768px) {
-    font-size: 1.4rem;
-  }
+  @media screen and (max-width: 768px) { font-size: 1.5rem; }
 `;
 
 const ShowAllLink = styled(Link)`
   color: #0066cc;
   text-decoration: none;
-  font-size: 1rem;
+  font-size: 0.95rem;
   font-weight: 500;
-  transition: opacity 0.2s;
-  &:hover { opacity: 0.7; }
+  &:hover { text-decoration: underline; }
 `;
 
+/* --- القسم الجديد للـ Sub-Categories المودرن --- */
+const SubCatWrapper = styled.div`
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  padding: 15px 5px 30px 5px;
+  margin-bottom: 10px;
+  &::-webkit-scrollbar { display: none; } /* إخفاء السكرول بار */
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+`;
+
+const SubCatCard = styled(Link)`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  min-width: 85px;
+  transition: all 0.3s ease;
+  &:hover { transform: translateY(-5px); }
+`;
+
+const ImageCircle = styled.div`
+  width: 75px;
+  height: 75px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1px solid #d2d2d7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  img { width: 100%; height: 100%; object-fit: cover; }
+  span { font-weight: 600; color: #0066cc; font-size: 1.4rem; }
+  
+  @media screen and (max-width: 768px) {
+    width: 65px; height: 65px;
+  }
+`;
+
+const SubCatName = styled.span`
+  font-size: 0.85rem;
+  color: #1d1d1f;
+  font-weight: 500;
+  text-align: center;
+  white-space: nowrap;
+`;
+
+/* --- شبكة المنتجات --- */
 const ProductsGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 20px;
-
-  /* Responsive Magic: تحويل الشبكة لـ Scroll أفقي في الموبايل */
   @media screen and (max-width: 768px) {
     display: flex;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
-    padding: 10px;
     gap: 15px;
-    &::-webkit-scrollbar { display: none; } /* hide scrollbar */
+    padding-bottom: 15px;
+    &::-webkit-scrollbar { display: none; }
   }
 `;
 
 const ProductWrapper = styled.div`
   @media screen and (max-width: 768px) {
-    min-width: 260px;
+    min-width: 250px;
     scroll-snap-align: start;
   }
 `;
 
 const ShowMoreCard = styled(Link)`
-  background: linear-gradient(145deg, #ffffff, #f0f0f3);
-  border: 1px solid #d2d2d7;
-  border-radius: 18px;
+  background: #f5f5f7;
+  border-radius: 20px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-decoration: none;
   color: #1d1d1f;
-  padding: 20px;
-  min-height: 320px;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 4px 6px rgba(0,0,0,0.02);
-
-  span {
-    font-size: 1.1rem;
-    font-weight: 600;
-    margin-bottom: 10px;
-  }
-
-  .icon-circle {
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
-    background: #0071e3;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    transition: transform 0.3s ease;
-  }
-
-  &:hover {
-    transform: scale(1.02);
-    box-shadow: 0 10px 20px rgba(0,0,0,0.08);
-    .icon-circle { transform: rotate(-45deg); }
-  }
-
+  min-height: 300px;
+  border: 1px dashed #d2d2d7;
+  transition: all 0.3s ease;
+  span { font-weight: 600; margin-bottom: 10px; }
+  &:hover { background: #e8e8ed; border-color: #86868b; }
+  
   @media screen and (max-width: 768px) {
-    min-width: 200px;
-    min-height: 280px;
+    min-width: 180px;
   }
 `;
 
@@ -123,15 +143,32 @@ export default function CategoriesPage({ categoriesWithProducts = [] }) {
     <PageWrapper>
       <Header />
       <Center>
-        <div style={{marginTop: '80px'}}>
-           {categoriesWithProducts.map((cat) => (
+        <div style={{marginTop: '40px'}}>
+          {categoriesWithProducts.map((cat) => (
             <CategorySection key={cat._id}>
+              
               <CategoryHeader>
                 <SectionTitle>{cat.name}</SectionTitle>
-                <ShowAllLink href={`/category/${cat._id}`}>
-                  Voir tout &rarr;
-                </ShowAllLink>
+                <ShowAllLink href={`/category/${cat._id}`}>Voir tout &rarr;</ShowAllLink>
               </CategoryHeader>
+
+              {/* رندرة الأصناف الفرعية (Sub-categories) */}
+              {cat.subCategories && cat.subCategories.length > 0 && (
+                <SubCatWrapper>
+                  {cat.subCategories.map(sub => (
+                    <SubCatCard key={sub._id} href={`/category/${sub._id}`}>
+                      <ImageCircle>
+                        {sub.image ? (
+                          <img src={sub.image} alt={sub.name} />
+                        ) : (
+                          <span>{sub.name[0]}</span>
+                        )}
+                      </ImageCircle>
+                      <SubCatName>{sub.name}</SubCatName>
+                    </SubCatCard>
+                  ))}
+                </SubCatWrapper>
+              )}
 
               <ProductsGrid>
                 {cat.products.map(product => (
@@ -139,17 +176,17 @@ export default function CategoriesPage({ categoriesWithProducts = [] }) {
                     <ProductBox {...product} />
                   </ProductWrapper>
                 ))}
-
+                
                 <ShowMoreCard href={`/category/${cat._id}`}>
-                  <span>Explore {cat.name}</span>
-                  <div className="icon-circle">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                      <line x1="7" y1="17" x2="17" y2="7"></line>
-                      <polyline points="7 7 17 7 17 17"></polyline>
-                    </svg>
-                  </div>
+                  <span>Explore All</span>
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 8 16 12 12 16"></polyline>
+                    <line x1="8" y1="12" x2="16" y2="12"></line>
+                  </svg>
                 </ShowMoreCard>
               </ProductsGrid>
+
             </CategorySection>
           ))}
         </div>
@@ -158,7 +195,7 @@ export default function CategoriesPage({ categoriesWithProducts = [] }) {
   );
 }
 
-// --- Server Side Data Fetching (Keep it as is) ---
+// --- Server Side Data Fetching ---
 export async function getServerSideProps() {
     const { mongooseConnect } = require("@/lib/mongoose");
     const { Category } = require("@/models/Category");
@@ -166,15 +203,18 @@ export async function getServerSideProps() {
 
     await mongooseConnect();
     
-    const categories = await Category.find({parent: null}); // نأخذ فقط الأصناف الرئيسية
+    // نجيب فقط الأصناف الرئيسية (لي ما عندهاش Parent)
+    const mainCategories = await Category.find({parent: null});
     const categoriesWithProducts = [];
 
-    for (const cat of categories) {
+    for (const cat of mainCategories) {
+        // نجيب الأصناف الفرعية لهذا الصنف
         const subCats = await Category.find({parent: cat._id});
-        const catIds = [cat._id, ...subCats.map(c => c._id)];
+        const allIds = [cat._id, ...subCats.map(s => s._id)];
 
-        const products = await Product.find({ category: {$in: catIds} }, null, { 
-            limit: 4, // زدنا العدد لـ 4 ليكون التصميم أجمل في الـ Grid
+        // نجيب عينة من المنتجات (آخر 4 مثلاً)
+        const products = await Product.find({ category: {$in: allIds} }, null, { 
+            limit: 4, 
             sort: { '_id': -1 } 
         });
 
@@ -182,6 +222,7 @@ export async function getServerSideProps() {
             categoriesWithProducts.push({
                 _id: cat._id.toString(),
                 name: cat.name,
+                subCategories: JSON.parse(JSON.stringify(subCats)),
                 products: JSON.parse(JSON.stringify(products)),
             });
         }
