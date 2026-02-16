@@ -181,13 +181,13 @@ const Price = styled.div`
   span { font-size: 0.8rem; color: #f00e0eff; margin-left: 4px; }
 `;
 
-export default function ProductBox({ _id, title, price, images = [], properties,   colorVariants = [],   // 👈 جديد
- outOfStock, wished = false }) {
+export default function ProductBox({ _id, title, price, images = [], properties, outOfStock, wished = false }) {
   const { addProduct } = useContext(CartContext);
   const { triggerFlyAnimation } = useContext(AnimationContext);
   const { data: session, status } = useSession();
   const imageRef = useRef(null);
 
+  const colorVariants = properties?.colorVariants || [];
   const hasColors = colorVariants.length > 0;
 
   const [selectedColor, setSelectedColor] = useState(null);
@@ -307,6 +307,7 @@ export default function ProductBox({ _id, title, price, images = [], properties,
     if (!properties || typeof properties !== 'object') return null;
     
     // On filtre les clés à ne pas afficher
+    const excludedKeys = ['colorVariants'];
     const entries = Object.entries(properties).filter(([key]) => !excludedKeys.includes(key));
     
     if (entries.length === 0) return null;
