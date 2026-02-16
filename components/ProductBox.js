@@ -1,3 +1,4 @@
+// components/ProductBox.js
 "use client";
 import styled, { keyframes } from "styled-components";
 import Link from "next/link";
@@ -8,27 +9,177 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useSession } from "next-auth/react";
 import { toast } from "react-toastify";
 
-// --- Styled Components (إبقاء التصميم الأصلي مع إضافة تحسين للـ Badges) ---
-const Card = styled.div`
-  background: #fff; border-radius: 20px; overflow: hidden;
-  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  box-shadow: 0 10px 30px rgba(0,0,0,0.08); position: relative;
-  &:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(0,0,0,0.15); }
+const shine = keyframes`
+  0% { left: -75%; }
+  100% { left: 125%; }
 `;
 
+const StockRibbon = styled.div`
+  position: absolute;
+  top: 14px;
+  right: -26px;
+  width: 180px;
+  text-align: center;
+  padding: 6px 0;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: #fff;
+  z-index: 30;
+  pointer-events: none;
+  transform: rotate(45deg);
+  border-radius: 4px;
+  background: linear-gradient(145deg, #ff3b3b, #c70039);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+  overflow: hidden;
+`;
+
+const ShineEffect = styled.span`
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(120deg, rgba(255,255,255,0.4), rgba(255,255,255,0), rgba(255,255,255,0.4));
+  transform: skewX(-25deg);
+  animation: ${shine} 2s infinite;
+`;
+
+const Card = styled.div`
+  background: #fff;
+  border-radius: 20px;
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+  position: relative;
+  &:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+  }
+`;
+
+const ImageBox = styled.div`
+  position: relative;
+  height: 220px;
+  overflow: hidden;
+  background: #f9f9f9;
+  cursor: pointer;
+`;
+
+const AnimatedProductImg = styled(motion.img)`
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+`;
+
+const IconsOverlay = styled.div`
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 25;
+`;
+
+const ActionButton = styled.button`
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: none;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  transition: all 0.3s ease;
+  &:hover {
+    background: #000;
+    color: #fff;
+    transform: scale(1.1);
+  }
+  svg { width: 18px; height: 18px; fill: currentColor; }
+  &.wished { color: #ff3b3b; }
+`;
+
+const Content = styled.div`
+  padding: 20px 15px;
+  text-align: center;
+`;
+
+const ColorWrapper = styled.div`
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 12px;
+`;
+
+const ColorCircle = styled.button`
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid ${({ active }) => (active ? "#000" : "#eee")};
+  cursor: pointer;
+  position: relative;
+  padding: 0;
+  background-color: ${({ color }) => color};
+  transition: all 0.2s ease;
+  ${({ isOutOfStock }) => isOutOfStock && `
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: -10%;
+      width: 120%;
+      height: 2px;
+      background: #ff3b3b;
+      transform: translateY(-50%) rotate(-45deg);
+    }
+    cursor: not-allowed;
+    opacity: 0.5;
+  `}
+`;
+
+const Title = styled(Link)`
+  display: block;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #222;
+  text-decoration: none;
+  margin-bottom: 8px;
+  &:hover { color: #007bff; }
+`;
+
+// --- Nouveau : Affichage des propriétés sous forme de badges ---
 const PropertiesContainer = styled.div`
-  display: flex; flex-wrap: wrap; gap: 5px;
-  justify-content: center; margin-bottom: 10px; min-height: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: center;
+  margin-bottom: 8px;
+  min-height: 20px;
 `;
 
 const PropertyBadge = styled.span`
-  background: #f8f9fa; border: 1px solid #eee; padding: 4px 10px;
-  border-radius: 12px; font-size: 0.75rem; color: #444;
-  font-weight: 500; line-height: 1.2;
-  span { color: #888; margin-right: 4px; font-weight: 400; }
+  background: #f0f0f0;
+  padding: 3px 8px;
+  border-radius: 20px;
+  font-size: 0.7rem;
+  color: #555;
+  font-weight: 500;
+  line-height: 1.2;
 `;
 
-// ... (بقية الـ Styled Components اللي عندك: StockRibbon, ImageBox, etc.)
+const Price = styled.div`
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #000;
+  span { font-size: 0.8rem; color: #f00e0eff; margin-left: 4px; }
+`;
 
 export default function ProductBox({ _id, title, price, images = [], properties, outOfStock, wished = false }) {
   const { addProduct } = useContext(CartContext);
@@ -44,11 +195,118 @@ export default function ProductBox({ _id, title, price, images = [], properties,
   const [hovered, setHovered] = useState(false);
   const [isWished, setIsWished] = useState(wished);
 
-  // --- Logic العرض للخصائص ---
+  // Synchronisation avec la wishlist au chargement
+  useEffect(() => {
+    if (status === "authenticated") {
+      fetch('/api/wishlist')
+        .then(res => res.json())
+        .then(data => {
+          const isCurrentlyInWishlist = data.some(item => item.product._id === _id);
+          setIsWished(isCurrentlyInWishlist);
+        })
+        .catch(err => console.error("Erreur lors de la récupération des favoris:", err));
+    }
+  }, [status, _id]);
+
+  const currentVariant = selectedColor 
+    ? colorVariants.find(v => v.color === selectedColor) 
+    : colorVariants.find(v => v.imageUrl === currentImage);
+
+  const isProductOutOfStock = outOfStock;
+  const isCurrentVariantOutOfStock = currentVariant?.outOfStock;
+  const isRupture = isProductOutOfStock || 
+    (selectedColor && isCurrentVariantOutOfStock) ||
+    (!selectedColor && hasColors && isCurrentVariantOutOfStock);
+  
+  const canAddToCart = !isProductOutOfStock && 
+    (!selectedColor || !isCurrentVariantOutOfStock) &&
+    (!currentVariant || !currentVariant.outOfStock);
+
+  // Rotation des images au survol (si pas de variantes sélectionnées)
+  useEffect(() => {
+    let interval;
+    if (hovered && !selectedColor && !currentVariant && images.length > 1) {
+      interval = setInterval(() => {
+        setCurrentImage(prev => {
+          const idx = images.indexOf(prev);
+          return images[(idx + 1) % images.length];
+        });
+      }, 1000);
+    } else if (!hovered && !selectedColor && !currentVariant) {
+      setCurrentImage(images[0]);
+    }
+    return () => clearInterval(interval);
+  }, [hovered, selectedColor, currentVariant, images]);
+
+  async function toggleWishlist(e) {
+    e.preventDefault();
+    if(status !== "authenticated"){ 
+      toast.error("Connectez-vous pour ajouter aux favoris"); 
+      return; 
+    }
+
+    const nextValue = !isWished;
+    setIsWished(nextValue); 
+    
+    try {
+      const response = await fetch("/api/wishlist", {
+        method: "POST", 
+        headers: { "Content-Type": "application/json" }, 
+        body: JSON.stringify({ productId: _id })
+      });
+      
+      if (!response.ok) {
+        throw new Error("Erreur serveur lors de la mise à jour des favoris");
+      }
+      
+      window.dispatchEvent(new CustomEvent('wishlist-updated'));
+      toast.success(nextValue ? "Ajouté aux favoris" : "Retiré des favoris");
+      
+    } catch (error) {
+      setIsWished(!nextValue);
+      toast.error("Erreur réseau");
+    }
+  }
+
+  function handleAddToCart(e) {
+    e.preventDefault();
+    if (isProductOutOfStock) {
+      toast.error("Ce produit est épuisé");
+      return;
+    }
+    if (!canAddToCart) {
+      toast.error("Option épuisée");
+      return;
+    }
+
+    const imgElement = imageRef.current;
+    if (imgElement) {
+      const rect = imgElement.getBoundingClientRect();
+      triggerFlyAnimation(imgElement, {
+        left: rect.left,
+        top: rect.top,
+        width: rect.width,
+        height: rect.height,
+      });
+    }
+
+    addProduct({
+      _id,
+      title,
+      price,
+      colorId: currentVariant?._id || null,
+      color: currentVariant?.color || null,
+      image: currentImage,
+    });
+    
+    toast.success("Produit ajouté au panier");
+  }
+
+  // --- Génération des badges de propriétés (en excluant colorVariants) ---
   const renderPropertyBadges = () => {
     if (!properties || typeof properties !== 'object') return null;
     
-    // نستثني الـ colorVariants لأن لها عرض خاص بالدوائر
+    // On filtre les clés à ne pas afficher
     const excludedKeys = ['colorVariants'];
     const entries = Object.entries(properties).filter(([key]) => !excludedKeys.includes(key));
     
@@ -58,59 +316,82 @@ export default function ProductBox({ _id, title, price, images = [], properties,
       <PropertiesContainer>
         {entries.map(([key, value]) => (
           <PropertyBadge key={key}>
-            <span>{key}:</span>
-            {Array.isArray(value) ? value.join(', ') : value}
+            {value}
           </PropertyBadge>
         ))}
       </PropertiesContainer>
     );
   };
 
-  // ... (بقية الـ Functions: handleAddToCart, toggleWishlist, etc.)
-
   return (
     <Card>
-      {/* عرض حالة المخزن */}
-      {(outOfStock || (selectedColor && colorVariants.find(v => v.color === selectedColor)?.outOfStock)) && (
-        <div style={{position:'absolute', top:'10px', right:'-30px', transform:'rotate(45deg)', background:'red', color:'white', width:'120px', textAlign:'center', zIndex:10}}>Rupture</div>
-      )}
-
-      <div onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
+      {isRupture && <StockRibbon><ShineEffect />Rupture</StockRibbon>}
+      <ImageBox onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
         <Link href={`/product/${_id}`}>
-          <img ref={imageRef} src={currentImage} alt={title} style={{width:'100%', height:'200px', objectFit:'contain'}} />
+          <AnimatePresence mode="wait">
+            <AnimatedProductImg
+              key={currentImage}
+              ref={imageRef}
+              src={currentImage}
+              alt={title}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3 }}
+            />
+          </AnimatePresence>
         </Link>
-      </div>
-
-      <div style={{padding: '15px', textAlign: 'center'}}>
-        {/* عرض دوائر الألوان */}
+        <IconsOverlay>
+          <ActionButton 
+            type="button" 
+            className={isWished ? "wished" : ""} 
+            onClick={toggleWishlist}
+          >
+            <svg viewBox="0 0 24 24"><path d="M12,21.35L10.55,20.03C5.4,15.36 2,12.27 2,8.5C2,5.41 4.42,3 7.5,3C9.24,3 10.91,3.81 12,5.08C13.09,3.81 14.76,3 16.5,3C19.58,3 22,5.41 22,8.5C22,12.27 18.6,15.36 13.45,20.03L12,21.35Z"/></svg>
+          </ActionButton>
+          <ActionButton 
+            type="button" 
+            onClick={handleAddToCart}
+            disabled={!canAddToCart}
+            style={{ 
+              opacity: canAddToCart ? 1 : 0.4, 
+              cursor: canAddToCart ? "pointer" : "not-allowed" 
+            }}
+          >
+            <svg viewBox="0 0 24 24"><path d="M17,18A2,2 0 0,1 19,20A2,2 0 0,1 17,22C15.89,22 15,21.1 15,20C15,18.89 15.89,18 17,18M1,2H4.27L5.21,4H20A1,1 0 0,1 21,5C21,5.17 20.95,5.34 20.88,5.5L17.3,11.97C16.96,12.58 16.3,13 15.55,13H8.1L7.2,14.63L7.17,14.75A0.25,0.25 0 0,0 7.42,15H19V17H7C5.89,17 5,16.1 5,15C5,14.65 5.09,14.32 5.24,14.04L6.6,11.59L3,4H1V2M7,18A2,2 0 0,1 9,20A2,2 0 0,1 7,22C5.89,22 5,21.1 5,20C5,18.89 5.89,18 7,18M16,11L18.78,6H6.14L8.5,11H16Z" /></svg>
+          </ActionButton>
+        </IconsOverlay>
+      </ImageBox>
+      <Content>
         {hasColors && (
-          <div style={{display:'flex', justifyContent:'center', gap:'5px', marginBottom:'10px'}}>
+          <ColorWrapper>
             {colorVariants.map((v, i) => (
-              <button 
-                key={i} 
-                onClick={() => {setSelectedColor(v.color); if(v.imageUrl) setCurrentImage(v.imageUrl);}}
-                style={{width:'15px', height:'15px', borderRadius:'50%', background: v.color, border: selectedColor === v.color ? '2px solid black' : '1px solid #ccc'}}
+              <ColorCircle
+                key={i}
+                color={v.color}
+                active={selectedColor === v.color || currentVariant?.color === v.color}
+                isOutOfStock={v.outOfStock}
+                onClick={(e) => {
+                  e.preventDefault();
+                  if (v.outOfStock) {
+                    toast.error(`La couleur ${v.color} est épuisée`);
+                    return;
+                  }
+                  setSelectedColor(v.color);
+                  if (v.imageUrl) setCurrentImage(v.imageUrl);
+                }}
+                title={`${v.color} ${v.outOfStock ? '(Épuisé)' : ''}`}
               />
             ))}
-          </div>
+          </ColorWrapper>
         )}
-
-        <Link href={`/product/${_id}`} style={{textDecoration:'none', color:'#333', fontWeight:'bold'}}>{title}</Link>
+        <Title href={`/product/${_id}`}>{title}</Title>
         
-        {/* هوني يتم استدعاء الخصائص اللي كانت مخفية */}
-        <div style={{marginTop: '10px'}}>
-            {renderPropertyBadges()}
-        </div>
+        {/* Affichage des propriétés (badges) */}
+        {renderPropertyBadges()}
 
-        <div style={{fontSize:'1.2rem', fontWeight:'bold', marginTop:'5px'}}>{price} DT</div>
-        
-        <button 
-          onClick={(e) => { e.preventDefault(); addProduct({_id, title, price, image:currentImage}); toast.success("Ajouté !"); }}
-          style={{background:'#000', color:'#fff', border:'none', padding:'8px 15px', borderRadius:'5px', cursor:'pointer', marginTop:'10px'}}
-        >
-          Ajouter au panier
-        </button>
-      </div>
+        <Price>{price} DT <span>(HT)</span></Price>
+      </Content>
     </Card>
   );
 }
