@@ -10,7 +10,7 @@ const PageContent = styled.div`
   background-color: #f5f5f7;
 
   margin-top: 60px; 
-  padding: 20px 0 100px 0;
+  padding: 20px 0 ;
 `;
 
 export default function ProductsPage({ products }) {
