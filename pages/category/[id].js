@@ -209,6 +209,7 @@ export default function CategoryPage({
 
               <Sidebar>
             <SidebarHeader onClick={() => setSidebarOpen(!sidebarOpen)}>
+              <span className="toggle-icon">{sidebarOpen ? '▲' : '▼'}</span>
             </SidebarHeader>
             <SubCategoryList $isOpen={sidebarOpen}>
               <SubCategoryItem active={!activeSubId}>
