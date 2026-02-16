@@ -4,7 +4,8 @@ import Header from "@/components/Header";
 import Center from "@/components/Center";
 import styled from "styled-components";
 import Link from "next/link";
-import ProductBox from "@/components/ProductBox"; 
+import ProductBox from "@/components/ProductBox";
+import { useState } from "react"; // Import de useState
 
 // --- Styled Components ---
 const PageWrapper = styled.div`
@@ -14,8 +15,31 @@ const PageWrapper = styled.div`
   padding: 20px 0;
 `;
 
+// Nouveau style pour la barre de recherche
+const SearchWrapper = styled.div`
+  margin: 20px 0;
+  display: flex;
+  justify-content: center;
+`;
+
+const SearchInput = styled.input`
+  width: 100%;
+  max-width: 500px;
+  padding: 12px 20px;
+  border-radius: 25px;
+  border: 1px solid #ccc;
+  font-size: 1rem;
+  outline: none;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+  transition: all 0.3s;
+  &:focus {
+    border-color: #007bff;
+    box-shadow: 0 2px 10px rgba(0,123,255,0.2);
+  }
+`;
+
 const CategorySection = styled.section`
-  padding-top: 50px;
+  padding-top: 20px;
   margin-bottom: 30px;
 `;
 
@@ -81,43 +105,81 @@ const ShowMoreCard = styled(Link)`
   }
 `;
 
+const NoResults = styled.div`
+  text-align: center;
+  padding: 50px;
+  color: #888;
+  font-size: 1.2rem;
+`;
+
 // --- Main Component ---
 export default function CategoriesPage({ categoriesWithProducts = [] }) {
+  const [phrase, setPhrase] = useState(""); // État pour la recherche
+
+  // Logique de filtrage
+  const filteredCategories = categoriesWithProducts.map(cat => {
+    // On filtre les produits qui correspondent au nom
+    const filteredProducts = cat.products.filter(p => 
+      p.title.toLowerCase().includes(phrase.toLowerCase())
+    );
+    
+    // On retourne la catégorie seulement si le nom de la catégorie correspond 
+    // OU si elle contient des produits qui correspondent
+    if (cat.name.toLowerCase().includes(phrase.toLowerCase()) || filteredProducts.length > 0) {
+      return { ...cat, products: filteredProducts };
+    }
+    return null;
+  }).filter(cat => cat !== null);
+
   return (
     <PageWrapper>
       <Header />
       <Center>
-        {categoriesWithProducts.map((cat, index) => (
-          <CategorySection key={cat._id}>
-            <CategoryHeader>
-              {index === 0 && <BackArrow href={"/"}>←</BackArrow>}
-              <SectionTitle>{cat.name}</SectionTitle>
-              <ShowAllLink href={`/category/${cat._id}`}>Voir tout</ShowAllLink>
-            </CategoryHeader>
+        <SearchWrapper>
+          <SearchInput 
+            autoFocus
+            value={phrase}
+            onChange={ev => setPhrase(ev.target.value)}
+            placeholder="Rechercher un produit ou une catégorie..." 
+          />
+        </SearchWrapper>
 
-            <ProductsGrid>
-              {/* عرض المنتجات باستخدام الـ ProductBox الموحد */}
-              {cat.products.map(product => (
-                <ProductBox key={product._id} {...product} />
-              ))}
+        {filteredCategories.length > 0 ? (
+          filteredCategories.map((cat, index) => (
+            <CategorySection key={cat._id}>
+              <CategoryHeader>
+                {index === 0 && phrase === "" && <BackArrow href={"/"}>←</BackArrow>}
+                <SectionTitle>{cat.name}</SectionTitle>
+                <ShowAllLink href={`/category/${cat._id}`}>Voir tout</ShowAllLink>
+              </CategoryHeader>
 
-              {/* كارت "اكتشف المزيد" في آخر كل قسم */}
-              <ShowMoreCard href={`/category/${cat._id}`}>
-                <span>Découvrir plus</span>
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="5" y1="12" x2="19" y2="12"></line>
-                  <polyline points="12 5 19 12 12 19"></polyline>
-                </svg>
-              </ShowMoreCard>
-            </ProductsGrid>
-          </CategorySection>
-        ))}
+              <ProductsGrid>
+                {cat.products.map(product => (
+                  <ProductBox key={product._id} {...product} />
+                ))}
+
+                {/* On cache "Découvrir plus" si on est en train de filtrer pour plus de clarté */}
+                {phrase === "" && (
+                  <ShowMoreCard href={`/category/${cat._id}`}>
+                    <span>Découvrir plus</span>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                      <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                  </ShowMoreCard>
+                )}
+              </ProductsGrid>
+            </CategorySection>
+          ))
+        ) : (
+          <NoResults>Aucun résultat trouvé pour "{phrase}"</NoResults>
+        )}
       </Center>
     </PageWrapper>
   );
 }
 
-// --- Server Side Data Fetching ---
+// --- Server Side Data Fetching (Inchangé) ---
 export async function getServerSideProps() {
     const { mongooseConnect } = require("@/lib/mongoose");
     const { Category } = require("@/models/Category");
@@ -125,22 +187,18 @@ export async function getServerSideProps() {
 
     await mongooseConnect();
     
-    // جلب جميع الأصناف
     const categories = await Category.find();
     const categoriesWithProducts = [];
 
     for (const cat of categories) {
-        // جلب الأصناف الفرعية (Sub-categories)
         const subCats = await Category.find({parent: cat._id});
         const catIds = [cat._id, ...subCats.map(c => c._id)];
 
-        // جلب آخر 3 منتجات تابعة لهذا الصنف أو فروعه
         const products = await Product.find({ category: {$in: catIds} }, null, { 
             limit: 3, 
             sort: { '_id': -1 } 
         });
 
-        // لا نظهر القسم إلا إذا كان يحتوي على منتجات
         if (products.length > 0) {
             categoriesWithProducts.push({
                 _id: cat._id.toString(),
