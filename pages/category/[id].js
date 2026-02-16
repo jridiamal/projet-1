@@ -9,36 +9,36 @@ import { mongooseConnect } from '@/lib/mongoose';
 import { Category } from '@/models/Category';
 import { Product } from '@/models/Product';
 
-// --- Styled Components (Modern Design) ---
+// --- STYLES MODERNES (Apple/Minimalist Style) ---
 
 const PageWrapper = styled.div`
-  background-color: #fbfbfd;
+  background-color: #f5f5f7;
   min-height: 100vh;
-  padding-top: 80px;
+  padding-top: 40px;
   padding-bottom: 60px;
 `;
 
-const CategoryGrid = styled.div`
+const CategoryLayout = styled.div`
   display: grid;
-  grid-template-columns: 260px 1fr;
-  gap: 40px;
-  margin-top: 30px;
+  grid-template-columns: 280px 1fr;
+  gap: 30px;
+  margin-top: 20px;
 
   @media (max-width: 900px) {
     grid-template-columns: 1fr;
-    gap: 20px;
   }
 `;
 
+// --- Sidebar Modern Design ---
 const Sidebar = styled.aside`
   background: white;
-  border-radius: 20px;
+  border-radius: 24px;
   padding: 25px;
   height: fit-content;
   position: sticky;
   top: 100px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.04);
   border: 1px solid rgba(0,0,0,0.05);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.03);
 
   @media (max-width: 900px) {
     position: relative;
@@ -52,65 +52,65 @@ const SidebarTitle = styled.h3`
   font-weight: 700;
   margin-bottom: 20px;
   color: #1d1d1f;
-  letter-spacing: -0.5px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
 `;
 
-const SubCategoryList = styled.nav`
+const SubCategoryNav = styled.nav`
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 
   @media (max-width: 900px) {
     flex-direction: row;
     overflow-x: auto;
-    padding-bottom: 10px;
+    padding-bottom: 5px;
     &::-webkit-scrollbar { display: none; }
   }
 `;
 
-const CategoryLink = styled(Link)`
+const StyledNavLink = styled(Link)`
   text-decoration: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 16px;
-  border-radius: 12px;
+  padding: 14px 18px;
+  border-radius: 15px;
   font-size: 0.95rem;
   font-weight: 500;
-  transition: all 0.2s ease-in-out;
+  transition: all 0.3s ease;
   
-  background: ${props => props.$active ? '#0071e3' : 'transparent'};
-  color: ${props => props.$active ? 'white' : '#515154'};
+  background: ${props => props.$active ? '#0071e3' : '#f9f9fb'};
+  color: ${props => props.$active ? 'white' : '#424245'};
 
   &:hover {
-    background: ${props => props.$active ? '#0071e3' : '#f5f5f7'};
-    transform: ${props => props.$active ? 'none' : 'translateX(4px)'};
-  }
-
-  span.count {
-    font-size: 0.75rem;
-    background: ${props => props.$active ? 'rgba(255,255,255,0.2)' : '#f0f0f2'};
-    color: ${props => props.$active ? 'white' : '#86868b'};
-    padding: 2px 8px;
-    border-radius: 8px;
+    background: ${props => props.$active ? '#0071e3' : '#f0f0f2'};
+    transform: translateX(5px);
   }
 
   @media (max-width: 900px) {
     white-space: nowrap;
+    &:hover { transform: none; }
   }
 `;
 
-const MainContent = styled.div`
+// --- Main Section Design ---
+const MainSection = styled.section`
   width: 100%;
 `;
 
-const HeaderSection = styled.div`
+const TopHeader = styled.div`
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
-  margin-bottom: 30px;
-  padding-bottom: 15px;
-  border-bottom: 1px solid #e5e5e5;
+  align-items: center;
+  margin-bottom: 25px;
+  
+  h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #1d1d1f;
+    margin: 0;
+  }
 
   @media (max-width: 600px) {
     flex-direction: column;
@@ -119,107 +119,83 @@ const HeaderSection = styled.div`
   }
 `;
 
-const TitleBox = styled.div`
-  h1 {
-    font-size: 2.4rem;
-    font-weight: 700;
-    margin: 0;
-    color: #1d1d1f;
-    letter-spacing: -1px;
-  }
-  span {
-    color: #86868b;
-    font-size: 1rem;
-  }
-`;
-
-const SortWrapper = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  
-  select {
-    padding: 8px 16px;
-    border-radius: 10px;
-    border: 1px solid #d2d2d7;
-    background-color: white;
-    font-size: 0.9rem;
-    cursor: pointer;
-    outline: none;
-    &:focus { border-color: #0071e3; }
-  }
+const SortDropdown = styled.select`
+  padding: 10px 15px;
+  border-radius: 12px;
+  border: 1px solid #d2d2d7;
+  background: white;
+  font-weight: 500;
+  outline: none;
+  cursor: pointer;
+  &:focus { border-color: #0071e3; }
 `;
 
 const ProductsGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 30px;
-
-  @media (max-width: 480px) {
-    grid-template-columns: 1fr 1fr; /* Two columns on mobile */
-    gap: 15px;
-  }
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 25px;
 `;
 
-// --- Page Component ---
+// --- PAGE COMPONENT ---
 
-export default function CategoryPage({ category, subCategories, products, activeSubId }) {
-  const [sort, setSort] = useState('default');
+export default function CategoryPage({ 
+  mainCategory, 
+  subCategories, 
+  products, 
+  activeId 
+}) {
+  const [sort, setSort] = useState('newest');
 
-  // Sorting Logic
+  // Logic Tri
   const sortedProducts = [...products].sort((a, b) => {
     if (sort === 'priceAsc') return a.price - b.price;
     if (sort === 'priceDesc') return b.price - a.price;
-    if (sort === 'newest') return new Date(b.createdAt) - new Date(a.createdAt);
-    return 0;
+    return new Date(b.createdAt) - new Date(a.createdAt);
   });
 
   return (
     <PageWrapper>
       <Header />
       <Center>
-        <CategoryGrid>
-          {/* Left Sidebar */}
+        <CategoryLayout>
+          
+          {/* Sidebar fixée avec toutes les sous-catégories */}
           <Sidebar>
-            <SidebarTitle>Sous-catégories</SidebarTitle>
-            <SubCategoryList>
-              <CategoryLink 
-                href={`/category/${category._id}`} 
-                $active={!activeSubId}
+            <SidebarTitle>Rayons</SidebarTitle>
+            <SubCategoryNav>
+              <StyledNavLink 
+                href={`/category/${mainCategory._id}`} 
+                $active={activeId === mainCategory._id}
               >
-                <span>Toute la collection</span>
-                <span className="count">{products.length}</span>
-              </CategoryLink>
+                Tout voir
+              </StyledNavLink>
               
               {subCategories.map(sub => (
-                <CategoryLink 
+                <StyledNavLink 
                   key={sub._id}
-                  href={`/category/${category._id}?sub=${sub._id}`}
-                  $active={activeSubId === sub._id}
+                  href={`/category/${mainCategory._id}?sub=${sub._id}`}
+                  $active={activeId === sub._id}
                 >
-                  <span>{sub.name}</span>
-                </CategoryLink>
+                  {sub.name}
+                </StyledNavLink>
               ))}
-            </SubCategoryList>
+            </SubCategoryNav>
           </Sidebar>
 
-          {/* Right Products Area */}
-          <MainContent>
-            <HeaderSection>
-              <TitleBox>
-                <h1>{category.name}</h1>
-                <span>{products.length} articles disponibles</span>
-              </TitleBox>
+          {/* Liste des produits sous forme de BOX */}
+          <MainSection>
+            <TopHeader>
+              <div>
+                <h1>{activeId === mainCategory._id ? mainCategory.name : subCategories.find(s => s._id === activeId)?.name}</h1>
+                <p style={{color: '#86868b', margin: '5px 0 0'}}>{products.length} produits</p>
+              </div>
               
-              <SortWrapper>
-                <select value={sort} onChange={e => setSort(e.target.value)}>
-                  <option value="default">Trier par</option>
-                  <option value="newest">Nouveautés</option>
-                  <option value="priceAsc">Prix: Croissant</option>
-                  <option value="priceDesc">Prix: Décroissant</option>
-                </select>
-              </SortWrapper>
-            </HeaderSection>
+              <SortDropdown value={sort} onChange={e => setSort(e.target.value)}>
+                <option value="newest">Nouveautés</option>
+                <option value="priceAsc">Prix: Croissant</option>
+                <option value="priceDesc">Prix: Décroissant</option>
+              </SortDropdown>
+            </TopHeader>
 
             {sortedProducts.length > 0 ? (
               <ProductsGrid>
@@ -228,38 +204,42 @@ export default function CategoryPage({ category, subCategories, products, active
                 ))}
               </ProductsGrid>
             ) : (
-              <div style={{textAlign:'center', padding:'80px 0', color:'#86868b'}}>
-                Aucun produit n'a été trouvé dans cette section.
+              <div style={{textAlign:'center', padding:'100px 0', color:'#86868b'}}>
+                Aucun produit trouvé dans cette catégorie.
               </div>
             )}
-          </MainContent>
-        </CategoryGrid>
+          </MainSection>
+
+        </CategoryLayout>
       </Center>
     </PageWrapper>
   );
 }
 
-// --- Data Fetching ---
+// --- SERVER SIDE LOGIC ---
 
 export async function getServerSideProps(context) {
   await mongooseConnect();
   const { id, sub } = context.query;
 
+  // 1. Njibou el category el kbira dima (Parent)
   const category = await Category.findById(id).lean();
+  
+  // 2. Njibou el "sub-categories" mta3ha
   const subCategories = await Category.find({ parent: id }).lean();
 
-  // If a sub-category is selected, we filter by it, else we show all products of the main category
-  const filterId = sub || id;
+  // 3. Filter: ken famma 'sub' f el URL nasta3mlouh, sinon nasta3mlou el 'id' el kbir
+  const targetId = sub || id;
   
-  // Logic simple: Get products belonging to the selected category (main or sub)
-  const products = await Product.find({ category: filterId }, null, {sort:{'_id':-1}}).lean();
+  // 4. Njibou el produits mta3 el targetId barka
+  const products = await Product.find({ category: targetId }, null, {sort:{'_id':-1}}).lean();
 
   return {
     props: {
-      category: JSON.parse(JSON.stringify(category)),
+      mainCategory: JSON.parse(JSON.stringify(category)),
       subCategories: JSON.parse(JSON.stringify(subCategories)),
       products: JSON.parse(JSON.stringify(products)),
-      activeSubId: sub || null,
+      activeId: targetId,
     },
   };
 }
