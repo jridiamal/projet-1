@@ -9,10 +9,11 @@ const ProductSchema = new Schema(
     reference: { type: String, required: true },
     category: { type: Schema.Types.ObjectId, ref: "Category" },
     // هوني التغيير الصحيح
-    properties: { 
-      type: Object, 
-      default: {} ,
-   
+     properties: {
+      type: Map,
+      of: Schema.Types.Mixed,
+      default: {},
+    },
       colorVariants: [
         {
           color: String,
@@ -20,7 +21,7 @@ const ProductSchema = new Schema(
           outOfStock: { type: Boolean, default: false },
         },
       ],
-    },
+    
     outOfStock: { type: Boolean, default: false }, 
   },
   { timestamps: true }
