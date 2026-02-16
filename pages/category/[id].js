@@ -30,7 +30,8 @@ const CategoryContainer = styled.div`
 const Sidebar = styled.aside`
   flex: 0 0 250px; /* Largeur fixe lel sidebar */
   position: sticky;
-  top: 80px; /* Tab9a tab3a fiki ki ta3mel scroll */
+  top: 80px;
+  left:10px; /* Tab9a tab3a fiki ki ta3mel scroll */
   
   @media (max-width: 768px) {
     flex: auto;
@@ -196,9 +197,18 @@ export default function CategoryPage({
       <Header />
       <Center>
         <CategoryContainer>
-          <Sidebar>
+       
+
+          <MainContent>
+            <CategoryHeader>
+              <Breadcrumb>
+                <Link href="/">Accueil</Link> / <Link href="/categories">Catégories</Link> / {category.name}
+              </Breadcrumb>
+              <CategoryTitle>{category.name}</CategoryTitle>
+            </CategoryHeader>
+
+              <Sidebar>
             <SidebarHeader onClick={() => setSidebarOpen(!sidebarOpen)}>
-              <h3>Sous-catégories</h3>
               <span className="toggle-icon">{sidebarOpen ? '▲' : '▼'}</span>
             </SidebarHeader>
             <SubCategoryList $isOpen={sidebarOpen}>
@@ -221,25 +231,6 @@ export default function CategoryPage({
               ))}
             </SubCategoryList>
           </Sidebar>
-
-          <MainContent>
-            <CategoryHeader>
-              <Breadcrumb>
-                <Link href="/">Accueil</Link> / <Link href="/categories">Catégories</Link> / {category.name}
-              </Breadcrumb>
-              <CategoryTitle>{category.name}</CategoryTitle>
-            </CategoryHeader>
-
-            <SortBar>
-              <label>Trier par : </label>
-              <select value={sort} onChange={(e) => setSort(e.target.value)}>
-                <option value="default">Par défaut</option>
-                <option value="priceAsc">Prix croissant</option>
-                <option value="priceDesc">Prix décroissant</option>
-                <option value="nameAsc">Nom A-Z</option>
-                <option value="nameDesc">Nom Z-A</option>
-              </select>
-            </SortBar>
 
             {sortedProducts.length > 0 ? (
               <ProductsGrid>
