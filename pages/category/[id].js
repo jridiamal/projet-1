@@ -31,7 +31,7 @@ const Sidebar = styled.aside`
   flex: 0 0 250px; /* Largeur fixe lel sidebar */
   position: sticky;
   top: 80px;
-  left:10px; /* Tab9a tab3a fiki ki ta3mel scroll */
+  left: -10px; / */
   
   @media (max-width: 768px) {
     flex: auto;
@@ -208,11 +208,9 @@ export default function CategoryPage({
             </CategoryHeader>
 
               <Sidebar>
-            <SidebarHeader onClick={() => setSidebarOpen(!sidebarOpen)}>
-              <span className="toggle-icon">{sidebarOpen ? '▲' : '▼'}</span>
-            </SidebarHeader>
-            <SubCategoryList $isOpen={sidebarOpen}>
-              <SubCategoryItem active={!activeSubId}>
+            
+            <SubCategoryList>
+              <SubCategoryItem>
                 <Link href={`/category/${category._id}`}>
                   <span>Tous les produits</span>
                   <span className="count">{counts.total}</span>
