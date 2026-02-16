@@ -78,6 +78,7 @@ const SubCategoryItem = styled.li`
   a {
     display: flex;
     align-items: center;
+    left:4px
     gap: 10px;
     padding: 8px 12px;
     border-radius: 8px;
