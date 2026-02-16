@@ -188,7 +188,6 @@ export default function ProductBox({ _id, title, price, images = [], properties,
   const { data: session, status } = useSession();
   const imageRef = useRef(null);
 
-  const colorVariants = properties?.colorVariants || [];
   const hasColors = colorVariants.length > 0;
 
   const [selectedColor, setSelectedColor] = useState(null);
