@@ -3,6 +3,11 @@ import mongoose, { Schema, model, models } from "mongoose";
 
 const OrderSchema = new Schema(
   {
+    orderNumber: { 
+      type: String, 
+      unique: true, 
+      sparse: true // هذي هي اللي تمنع الـ Duplicate Error للقيم الـ null
+    },
     userId: String,
     name: String,
     email: String,
