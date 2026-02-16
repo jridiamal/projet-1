@@ -6,43 +6,39 @@ import Center from '@/components/Center';
 import ProductBox from '@/components/ProductBox';
 import styled from 'styled-components';
 
-// --- Styles Modernes ---
-
+// --- Styles avec adaptation mobile ---
 const PageWrapper = styled.div`
-  background-color: #f8f9fa;
+  background-color: #f5f5f7;
   min-height: 100vh;
-  margin-top: 70px;
-  padding: 30px 0;
-  font-family: 'Inter', -apple-system, sans-serif;
+  margin-top: 60px;
+  padding: 20px 0;
 `;
 
 const CategoryContainer = styled.div`
   display: flex;
-  gap: 40px;
-  margin-top: 20px;
+  gap: 30px;
+  margin-top: 30px;
 
-  @media (max-width: 900px) {
+  @media (max-width: 768px) {
     flex-direction: column;
-    gap: 20px;
+    gap: 15px;
   }
 `;
 
-// --- Sidebar Modernisée ---
+// --- Sidebar des sous-catégories ---
 const Sidebar = styled.aside`
   flex: 0 0 280px;
   background: white;
-  border-radius: 24px;
-  padding: 25px;
-  height: fit-content;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.04);
-  position: sticky;
-  top: 100px;
-  border: 1px solid rgba(0,0,0,0.02);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+  align-self: start;
+  transition: all 0.3s ease;
 
-  @media (max-width: 900px) {
-    position: static;
+  @media (max-width: 768px) {
+    flex: auto;
     width: 100%;
-    padding: 20px;
+    padding: 15px;
   }
 `;
 
@@ -50,26 +46,21 @@ const SidebarHeader = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 25px;
-  
+  margin-bottom: 20px;
+  cursor: pointer;
+
   h3 {
     margin: 0;
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: #1a1a1a;
-    letter-spacing: -0.5px;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #1d1d1f;
   }
 
-  .toggle-icon {
-    display: none;
-    background: #f0f0f0;
-    padding: 5px;
-    border-radius: 8px;
-  }
-
-  @media (max-width: 900px) {
-    cursor: pointer;
-    .toggle-icon { display: block; }
+  @media (min-width: 769px) {
+    cursor: default;
+    .toggle-icon {
+      display: none;
+    }
   }
 `;
 
@@ -77,43 +68,37 @@ const SubCategoryList = styled.ul`
   list-style: none;
   padding: 0;
   margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  display: ${({ $isOpen }) => ($isOpen ? 'block' : 'none')};
 
-  @media (max-width: 900px) {
-    display: ${({ $isOpen }) => ($isOpen ? 'flex' : 'none')};
-    flex-direction: row;
-    overflow-x: auto;
-    padding-bottom: 10px;
+  @media (min-width: 769px) {
+    display: block !important;
   }
 `;
 
 const SubCategoryItem = styled.li`
+  margin-bottom: 8px;
+
   a {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 14px 18px;
-    border-radius: 16px;
-    background: ${({ active }) => (active ? '#1a1a1a' : 'transparent')};
-    color: ${({ active }) => (active ? 'white' : '#555')};
+    gap: 10px;
+    padding: 12px 15px;
+    border-radius: 12px;
+    background: ${({ active }) => (active ? '#007bff' : '#f8f9fa')};
+    color: ${({ active }) => (active ? 'white' : '#333')};
     text-decoration: none;
     font-weight: 500;
-    font-size: 0.95rem;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    border: 1px solid ${({ active }) => (active ? '#1a1a1a' : 'transparent')};
+    transition: all 0.2s;
 
     &:hover {
-      background: ${({ active }) => (active ? '#1a1a1a' : '#f0f0f0')};
-      transform: translateX(${({ active }) => (active ? '0' : '5px')});
+      background: ${({ active }) => (active ? '#007bff' : '#e9ecef')};
+      transform: translateX(5px);
     }
 
     .count {
       margin-left: auto;
-      background: ${({ active }) => (active ? 'rgba(255,255,255,0.2)' : '#eee')};
-      color: ${({ active }) => (active ? 'white' : '#888')};
-      padding: 2px 10px;
+      background: ${({ active }) => (active ? 'rgba(255,255,255,0.2)' : '#ddd')};
+      padding: 2px 8px;
       border-radius: 20px;
       font-size: 0.75rem;
       font-weight: 600;
@@ -121,87 +106,122 @@ const SubCategoryItem = styled.li`
   }
 `;
 
+// --- Contenu principal ---
 const MainContent = styled.main`
   flex: 1;
 `;
 
 const CategoryHeader = styled.div`
-  margin-bottom: 35px;
+  margin-bottom: 25px;
 `;
 
 const Breadcrumb = styled.div`
-  font-size: 0.85rem;
-  color: #adb5bd;
-  margin-bottom: 12px;
-  font-weight: 500;
+  font-size: 0.9rem;
+  color: #6c757d;
+  margin-bottom: 10px;
 
   a {
-    color: #1a1a1a;
+    color: #007bff;
     text-decoration: none;
-    &:hover { text-decoration: underline; }
+    &:hover {
+      text-decoration: underline;
+    }
   }
 `;
 
 const CategoryTitle = styled.h1`
-  font-size: 2.8rem;
+  font-size: 2.5rem;
   font-weight: 800;
-  margin: 0;
-  color: #1a1a1a;
-  letter-spacing: -1.5px;
+  margin: 0 0 10px 0;
+  color: #1d1d1f;
+
+  @media (max-width: 768px) {
+    font-size: 2rem;
+  }
+`;
+
+const CategoryDescription = styled.p`
+  color: #6c757d;
+  margin-bottom: 20px;
+  font-size: 1rem;
+  line-height: 1.5;
 `;
 
 const SortBar = styled.div`
   display: flex;
   justify-content: flex-end;
-  margin-bottom: 30px;
+  align-items: center;
+  margin-bottom: 25px;
+
+  label {
+    margin-right: 10px;
+    font-weight: 500;
+    color: #555;
+  }
 
   select {
-    padding: 12px 20px;
-    border: 1px solid #e0e0e0;
-    border-radius: 14px;
+    padding: 10px 20px;
+    border: 1px solid #dee2e6;
+    border-radius: 30px;
     background: white;
-    font-weight: 600;
-    color: #1a1a1a;
     cursor: pointer;
-    transition: 0.2s;
+    font-size: 0.95rem;
     outline: none;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+    transition: border 0.2s;
 
-    &:hover { border-color: #1a1a1a; }
+    &:hover, &:focus {
+      border-color: #007bff;
+    }
+  }
+
+  @media (max-width: 768px) {
+    justify-content: space-between;
+    select {
+      flex: 1;
+      margin-left: 10px;
+    }
   }
 `;
 
-// --- GRID PRODUITS FLEX / BOX ---
 const ProductsGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 30px;
-  
-  /* El style mta3 el "Box" yji mrigel f west el ProductBox component */
+  gap: 25px;
+
+  @media (max-width: 480px) {
+    grid-template-columns: 1fr;
+  }
 `;
 
-const NoProducts = styled.div`
+const NoProducts = styled.p`
   text-align: center;
-  padding: 80px 20px;
-  background: white;
-  border-radius: 30px;
-  color: #888;
-  font-size: 1.1rem;
-  border: 2px dashed #eee;
+  color: #6c757d;
+  font-size: 1.2rem;
+  padding: 50px 0;
 `;
 
 // --- Composant principal ---
 export default function CategoryPage({ category, subCategories, products, activeSubId }) {
   const router = useRouter();
   const [sort, setSort] = useState('default');
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false); // pour mobile
 
+  // Gestion du tri (ici simple tri côté client, mais vous pouvez faire une requête serveur)
   const sortedProducts = [...products];
-  if (sort === 'priceAsc') sortedProducts.sort((a, b) => a.price - b.price);
-  if (sort === 'priceDesc') sortedProducts.sort((a, b) => b.price - a.price);
+  if (sort === 'priceAsc') {
+    sortedProducts.sort((a, b) => a.price - b.price);
+  } else if (sort === 'priceDesc') {
+    sortedProducts.sort((a, b) => b.price - a.price);
+  } else if (sort === 'nameAsc') {
+    sortedProducts.sort((a, b) => a.title.localeCompare(b.title));
+  } else if (sort === 'nameDesc') {
+    sortedProducts.sort((a, b) => b.title.localeCompare(a.title));
+  }
 
+  // Compter les produits par sous-catégorie (pour affichage)
+  // Note: ces données pourraient être fournies par le serveur pour éviter de recompter
   const getProductCount = (subId) => {
-    if (!subId) return products.length;
+    if (!subId) return products.length; // pour "Tous les produits"
     return products.filter(p => p.category?.toString() === subId).length;
   };
 
@@ -210,22 +230,26 @@ export default function CategoryPage({ category, subCategories, products, active
       <Header />
       <Center>
         <CategoryContainer>
+          {/* Sidebar */}
           <Sidebar>
             <SidebarHeader onClick={() => setSidebarOpen(!sidebarOpen)}>
-              <h3>Explore</h3>
-              <span className="toggle-icon">{sidebarOpen ? '✕' : '☰'}</span>
+              <h3>Sous-catégories</h3>
+              <span className="toggle-icon">
+                {sidebarOpen ? '▲' : '▼'}
+              </span>
             </SidebarHeader>
             <SubCategoryList $isOpen={sidebarOpen}>
               <SubCategoryItem active={!activeSubId}>
                 <Link href={`/category/${category._id}`}>
-                  <span>Toute la collection</span>
-                  <span className="count">{products.length}</span>
+                  <span>Tous les produits</span>
+                  <span className="count">{getProductCount(null)}</span>
                 </Link>
               </SubCategoryItem>
               {subCategories.map((sub) => (
                 <SubCategoryItem key={sub._id} active={activeSubId === sub._id}>
                   <Link href={`/category/${category._id}?sub=${sub._id}`}>
-                    {sub.image && <img src={sub.image} alt="" width="20" height="20" style={{ borderRadius: '6px' }} />}
+                    {/* Si vous avez une image pour la sous-catégorie, vous pouvez l'afficher ici */}
+                    {sub.image && <img src={sub.image} alt="" width="24" height="24" style={{ borderRadius: '4px' }} />}
                     <span>{sub.name}</span>
                     <span className="count">{getProductCount(sub._id)}</span>
                   </Link>
@@ -234,19 +258,26 @@ export default function CategoryPage({ category, subCategories, products, active
             </SubCategoryList>
           </Sidebar>
 
+          {/* Contenu principal */}
           <MainContent>
             <CategoryHeader>
               <Breadcrumb>
-                <Link href="/">Accueil</Link> / {category.name}
+                <Link href="/">Accueil</Link> / <Link href="/categories">Categories</Link> / {category.name}
               </Breadcrumb>
               <CategoryTitle>{category.name}</CategoryTitle>
+              {category.description && (
+                <CategoryDescription>{category.description}</CategoryDescription>
+              )}
             </CategoryHeader>
 
             <SortBar>
-              <select value={sort} onChange={(e) => setSort(e.target.value)}>
-                <option value="default">Sort: Newest</option>
-                <option value="priceAsc">Price: Low to High</option>
-                <option value="priceDesc">Price: High to Low</option>
+              <label htmlFor="sort">Trier par :</label>
+              <select id="sort" value={sort} onChange={(e) => setSort(e.target.value)}>
+                <option value="default">Par défaut</option>
+                <option value="priceAsc">Prix croissant</option>
+                <option value="priceDesc">Prix décroissant</option>
+                <option value="nameAsc">Nom A-Z</option>
+                <option value="nameDesc">Nom Z-A</option>
               </select>
             </SortBar>
 
@@ -257,7 +288,7 @@ export default function CategoryPage({ category, subCategories, products, active
                 ))}
               </ProductsGrid>
             ) : (
-              <NoProducts>Aucun produit disponible pour le moment.</NoProducts>
+              <NoProducts>Aucun produit dans cette catégorie pour le moment.</NoProducts>
             )}
           </MainContent>
         </CategoryContainer>
@@ -266,13 +297,14 @@ export default function CategoryPage({ category, subCategories, products, active
   );
 }
 
-// getServerSideProps ya93ed kima houwa bech matetbadalchi el logic
+// --- getServerSideProps (identique à avant, mais on peut ajouter le comptage si besoin) ---
 export async function getServerSideProps(context) {
   const { mongooseConnect } = require('@/lib/mongoose');
   const { Category } = require('@/models/Category');
   const { Product } = require('@/models/Product');
 
   await mongooseConnect();
+
   const { id } = context.query;
   const subId = context.query.sub || null;
 
@@ -280,12 +312,18 @@ export async function getServerSideProps(context) {
   if (!category) return { notFound: true };
 
   const subCategories = await Category.find({ parent: id }).lean();
+
   let targetCategoryId = id;
   if (subId && subCategories.some(sub => sub._id.toString() === subId)) {
     targetCategoryId = subId;
   }
 
-  const products = await Product.find({ category: targetCategoryId }).sort({ createdAt: -1 }).lean();
+  const products = await Product.find({ category: targetCategoryId })
+    .sort({ createdAt: -1 })
+    .lean();
+
+  // Optionnel : pour chaque sous-catégorie, on pourrait compter les produits
+  // Mais on le fait côté client dans cet exemple (simplicité)
 
   return {
     props: {
