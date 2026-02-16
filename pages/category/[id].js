@@ -23,7 +23,7 @@ const CategoryContainer = styled.div`
 
   @media (max-width: 768px) {
     flex-direction: column; /* Twalli vertical ken fel mobile */
-    gap: 12px;
+    gap: 15px;
   }
 `;
 
@@ -208,8 +208,9 @@ export default function CategoryPage({
             </CategoryHeader>
 
               <Sidebar>
-            
-            <SubCategoryList>
+            <SidebarHeader >
+            </SidebarHeader>
+            <SubCategoryList $isOpen={sidebarOpen}>
               <SubCategoryItem active={!activeSubId}>
                 <Link href={`/category/${category._id}`}>
                   <span>Tous les produits</span>
