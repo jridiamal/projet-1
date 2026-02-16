@@ -105,7 +105,7 @@ const SubCategoryItem = styled.li`
 
 // Contenu principal
 const MainContent = styled.main`
-  flex: 1;
+  flex-direction: column;
 `;
 
 const CategoryHeader = styled.div`
