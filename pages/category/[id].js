@@ -9,7 +9,7 @@ import styled from 'styled-components';
 // --- Styles ---
 const PageWrapper = styled.div`
   background-color: #f5f5f7;
-  min-height: 100vh;
+  min-height: 90vh;
   margin-top: 60px;
   padding: 20px 0;
 `;
