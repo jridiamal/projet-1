@@ -61,7 +61,7 @@ const SidebarHeader = styled.div`
 
 const SubCategoryList = styled.ul`
   list-style: none;
-  left:10px;
+  left: -10px;
   padding: 0;
   margin: 0;
   display: ${({ $isOpen }) => ($isOpen ? 'block' : 'none')};
