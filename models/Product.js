@@ -8,18 +8,17 @@ const ProductSchema = new Schema(
     images: [{ type: String }],
     reference: { type: String, required: true },
     category: { type: Schema.Types.ObjectId, ref: "Category" },
-    properties: {
-      colorVariants: [
-        {
-          color: String,
-          imageUrl: String,
-          outOfStock: { type: Boolean, default: false },
-        },
-      ],
-    },
-    outOfStock: { type: Boolean, default: false }, 
+    // نردوها Object بسيط ونزيدو strict: false باش يقبل أي Key جديد
+    properties: { type: Object, default: {} }, 
+    outOfStock: { type: Boolean, default: false },
+    prixAchat: Number,
+    marge: Number,
+    tva: Number,
   },
-  { timestamps: true }
+  { 
+    timestamps: true,
+    strict: false // ضرورية جداً لقبول الخصائص المتغيرة
+  }
 );
 
 export const Product = models?.Product || model("Product", ProductSchema);
