@@ -64,6 +64,7 @@ const SubCategoryList = styled.ul`
   list-style: none;
   padding: 0;
   margin: 0;
+  left:4px
   display: ${({ $isOpen }) => ($isOpen ? 'block' : 'none')};
 
   @media (min-width: 769px) {
@@ -78,7 +79,7 @@ const SubCategoryItem = styled.li`
   a {
     display: flex;
     align-items: center;
-    left:4px
+    
     gap: 10px;
     padding: 8px 12px;
     border-radius: 8px;
