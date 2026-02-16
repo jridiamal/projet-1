@@ -1,336 +1,265 @@
 import { useRouter } from 'next/router';
 import Link from 'next/link';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Header from '@/components/Header';
 import Center from '@/components/Center';
 import ProductBox from '@/components/ProductBox';
 import styled from 'styled-components';
+import { mongooseConnect } from '@/lib/mongoose';
+import { Category } from '@/models/Category';
+import { Product } from '@/models/Product';
 
-// --- Styles avec adaptation mobile ---
+// --- Styled Components (Modern Design) ---
+
 const PageWrapper = styled.div`
-  background-color: #f5f5f7;
+  background-color: #fbfbfd;
   min-height: 100vh;
-  margin-top: 60px;
-  padding: 20px 0;
+  padding-top: 80px;
+  padding-bottom: 60px;
 `;
 
-const CategoryContainer = styled.div`
-  display: flex;
-  gap: 30px;
+const CategoryGrid = styled.div`
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 40px;
   margin-top: 30px;
 
-  @media (max-width: 768px) {
-    flex-direction: column;
-    gap: 15px;
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+    gap: 20px;
   }
 `;
 
-// --- Sidebar des sous-catégories ---
 const Sidebar = styled.aside`
-  flex: 0 0 280px;
   background: white;
-  border-radius: 16px;
-  padding: 20px;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.05);
-  align-self: start;
-  transition: all 0.3s ease;
+  border-radius: 20px;
+  padding: 25px;
+  height: fit-content;
+  position: sticky;
+  top: 100px;
+  border: 1px solid rgba(0,0,0,0.05);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.03);
 
-  @media (max-width: 768px) {
-    flex: auto;
-    width: 100%;
+  @media (max-width: 900px) {
+    position: relative;
+    top: 0;
     padding: 15px;
   }
 `;
 
-const SidebarHeader = styled.div`
+const SidebarTitle = styled.h3`
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 20px;
+  color: #1d1d1f;
+  letter-spacing: -0.5px;
+`;
+
+const SubCategoryList = styled.nav`
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  @media (max-width: 900px) {
+    flex-direction: row;
+    overflow-x: auto;
+    padding-bottom: 10px;
+    &::-webkit-scrollbar { display: none; }
+  }
+`;
+
+const CategoryLink = styled(Link)`
+  text-decoration: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 20px;
-  cursor: pointer;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: all 0.2s ease-in-out;
+  
+  background: ${props => props.$active ? '#0071e3' : 'transparent'};
+  color: ${props => props.$active ? 'white' : '#515154'};
 
-  h3 {
-    margin: 0;
-    font-size: 1.2rem;
-    font-weight: 600;
-    color: #1d1d1f;
+  &:hover {
+    background: ${props => props.$active ? '#0071e3' : '#f5f5f7'};
+    transform: ${props => props.$active ? 'none' : 'translateX(4px)'};
   }
 
-  @media (min-width: 769px) {
-    cursor: default;
-    .toggle-icon {
-      display: none;
-    }
+  span.count {
+    font-size: 0.75rem;
+    background: ${props => props.$active ? 'rgba(255,255,255,0.2)' : '#f0f0f2'};
+    color: ${props => props.$active ? 'white' : '#86868b'};
+    padding: 2px 8px;
+    border-radius: 8px;
   }
-`;
 
-const SubCategoryList = styled.ul`
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: ${({ $isOpen }) => ($isOpen ? 'block' : 'none')};
-
-  @media (min-width: 769px) {
-    display: block !important;
+  @media (max-width: 900px) {
+    white-space: nowrap;
   }
 `;
 
-const SubCategoryItem = styled.li`
-  margin-bottom: 8px;
-
-  a {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 12px 15px;
-    border-radius: 12px;
-    background: ${({ active }) => (active ? '#007bff' : '#f8f9fa')};
-    color: ${({ active }) => (active ? 'white' : '#333')};
-    text-decoration: none;
-    font-weight: 500;
-    transition: all 0.2s;
-
-    &:hover {
-      background: ${({ active }) => (active ? '#007bff' : '#e9ecef')};
-      transform: translateX(5px);
-    }
-
-    .count {
-      margin-left: auto;
-      background: ${({ active }) => (active ? 'rgba(255,255,255,0.2)' : '#ddd')};
-      padding: 2px 8px;
-      border-radius: 20px;
-      font-size: 0.75rem;
-      font-weight: 600;
-    }
-  }
+const MainContent = styled.div`
+  width: 100%;
 `;
 
-// --- Contenu principal ---
-const MainContent = styled.main`
-  flex: 1;
-`;
-
-const CategoryHeader = styled.div`
-  margin-bottom: 25px;
-`;
-
-const Breadcrumb = styled.div`
-  font-size: 0.9rem;
-  color: #6c757d;
-  margin-bottom: 10px;
-
-  a {
-    color: #007bff;
-    text-decoration: none;
-    &:hover {
-      text-decoration: underline;
-    }
-  }
-`;
-
-const CategoryTitle = styled.h1`
-  font-size: 2.5rem;
-  font-weight: 800;
-  margin: 0 0 10px 0;
-  color: #1d1d1f;
-
-  @media (max-width: 768px) {
-    font-size: 2rem;
-  }
-`;
-
-const CategoryDescription = styled.p`
-  color: #6c757d;
-  margin-bottom: 20px;
-  font-size: 1rem;
-  line-height: 1.5;
-`;
-
-const SortBar = styled.div`
+const HeaderSection = styled.div`
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 30px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #e5e5e5;
+
+  @media (max-width: 600px) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+  }
+`;
+
+const TitleBox = styled.div`
+  h1 {
+    font-size: 2.4rem;
+    font-weight: 700;
+    margin: 0;
+    color: #1d1d1f;
+    letter-spacing: -1px;
+  }
+  span {
+    color: #86868b;
+    font-size: 1rem;
+  }
+`;
+
+const SortWrapper = styled.div`
+  display: flex;
   align-items: center;
-  margin-bottom: 25px;
-
-  label {
-    margin-right: 10px;
-    font-weight: 500;
-    color: #555;
-  }
-
+  gap: 10px;
+  
   select {
-    padding: 10px 20px;
-    border: 1px solid #dee2e6;
-    border-radius: 30px;
-    background: white;
+    padding: 8px 16px;
+    border-radius: 10px;
+    border: 1px solid #d2d2d7;
+    background-color: white;
+    font-size: 0.9rem;
     cursor: pointer;
-    font-size: 0.95rem;
     outline: none;
-    transition: border 0.2s;
-
-    &:hover, &:focus {
-      border-color: #007bff;
-    }
-  }
-
-  @media (max-width: 768px) {
-    justify-content: space-between;
-    select {
-      flex: 1;
-      margin-left: 10px;
-    }
+    &:focus { border-color: #0071e3; }
   }
 `;
 
 const ProductsGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 25px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 30px;
 
   @media (max-width: 480px) {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr; /* Two columns on mobile */
+    gap: 15px;
   }
 `;
 
-const NoProducts = styled.p`
-  text-align: center;
-  color: #6c757d;
-  font-size: 1.2rem;
-  padding: 50px 0;
-`;
+// --- Page Component ---
 
-// --- Composant principal ---
 export default function CategoryPage({ category, subCategories, products, activeSubId }) {
-  const router = useRouter();
   const [sort, setSort] = useState('default');
-  const [sidebarOpen, setSidebarOpen] = useState(false); // pour mobile
 
-  // Gestion du tri (ici simple tri côté client, mais vous pouvez faire une requête serveur)
-  const sortedProducts = [...products];
-  if (sort === 'priceAsc') {
-    sortedProducts.sort((a, b) => a.price - b.price);
-  } else if (sort === 'priceDesc') {
-    sortedProducts.sort((a, b) => b.price - a.price);
-  } else if (sort === 'nameAsc') {
-    sortedProducts.sort((a, b) => a.title.localeCompare(b.title));
-  } else if (sort === 'nameDesc') {
-    sortedProducts.sort((a, b) => b.title.localeCompare(a.title));
-  }
-
-  // Compter les produits par sous-catégorie (pour affichage)
-  // Note: ces données pourraient être fournies par le serveur pour éviter de recompter
-  const getProductCount = (subId) => {
-    if (!subId) return products.length; // pour "Tous les produits"
-    return products.filter(p => p.category?.toString() === subId).length;
-  };
+  // Sorting Logic
+  const sortedProducts = [...products].sort((a, b) => {
+    if (sort === 'priceAsc') return a.price - b.price;
+    if (sort === 'priceDesc') return b.price - a.price;
+    if (sort === 'newest') return new Date(b.createdAt) - new Date(a.createdAt);
+    return 0;
+  });
 
   return (
     <PageWrapper>
       <Header />
       <Center>
-        <CategoryContainer>
-          {/* Sidebar */}
+        <CategoryGrid>
+          {/* Left Sidebar */}
           <Sidebar>
-            <SidebarHeader onClick={() => setSidebarOpen(!sidebarOpen)}>
-              <h3>Sous-catégories</h3>
-              <span className="toggle-icon">
-                {sidebarOpen ? '▲' : '▼'}
-              </span>
-            </SidebarHeader>
-            <SubCategoryList $isOpen={sidebarOpen}>
-              <SubCategoryItem active={!activeSubId}>
-                <Link href={`/category/${category._id}`}>
-                  <span>Tous les produits</span>
-                  <span className="count">{getProductCount(null)}</span>
-                </Link>
-              </SubCategoryItem>
-              {subCategories.map((sub) => (
-                <SubCategoryItem key={sub._id} active={activeSubId === sub._id}>
-                  <Link href={`/category/${category._id}?sub=${sub._id}`}>
-                    {/* Si vous avez une image pour la sous-catégorie, vous pouvez l'afficher ici */}
-                    {sub.image && <img src={sub.image} alt="" width="24" height="24" style={{ borderRadius: '4px' }} />}
-                    <span>{sub.name}</span>
-                    <span className="count">{getProductCount(sub._id)}</span>
-                  </Link>
-                </SubCategoryItem>
+            <SidebarTitle>Sous-catégories</SidebarTitle>
+            <SubCategoryList>
+              <CategoryLink 
+                href={`/category/${category._id}`} 
+                $active={!activeSubId}
+              >
+                <span>Toute la collection</span>
+                <span className="count">{products.length}</span>
+              </CategoryLink>
+              
+              {subCategories.map(sub => (
+                <CategoryLink 
+                  key={sub._id}
+                  href={`/category/${category._id}?sub=${sub._id}`}
+                  $active={activeSubId === sub._id}
+                >
+                  <span>{sub.name}</span>
+                </CategoryLink>
               ))}
             </SubCategoryList>
           </Sidebar>
 
-          {/* Contenu principal */}
+          {/* Right Products Area */}
           <MainContent>
-            <CategoryHeader>
-              <Breadcrumb>
-                <Link href="/">Accueil</Link> / <Link href="/categories">Categories</Link> / {category.name}
-              </Breadcrumb>
-              <CategoryTitle>{category.name}</CategoryTitle>
-              {category.description && (
-                <CategoryDescription>{category.description}</CategoryDescription>
-              )}
-            </CategoryHeader>
-
-            <SortBar>
-              <label htmlFor="sort">Trier par :</label>
-              <select id="sort" value={sort} onChange={(e) => setSort(e.target.value)}>
-                <option value="default">Par défaut</option>
-                <option value="priceAsc">Prix croissant</option>
-                <option value="priceDesc">Prix décroissant</option>
-                <option value="nameAsc">Nom A-Z</option>
-                <option value="nameDesc">Nom Z-A</option>
-              </select>
-            </SortBar>
+            <HeaderSection>
+              <TitleBox>
+                <h1>{category.name}</h1>
+                <span>{products.length} articles disponibles</span>
+              </TitleBox>
+              
+              <SortWrapper>
+                <select value={sort} onChange={e => setSort(e.target.value)}>
+                  <option value="default">Trier par</option>
+                  <option value="newest">Nouveautés</option>
+                  <option value="priceAsc">Prix: Croissant</option>
+                  <option value="priceDesc">Prix: Décroissant</option>
+                </select>
+              </SortWrapper>
+            </HeaderSection>
 
             {sortedProducts.length > 0 ? (
               <ProductsGrid>
-                {sortedProducts.map((product) => (
+                {sortedProducts.map(product => (
                   <ProductBox key={product._id} {...product} />
                 ))}
               </ProductsGrid>
             ) : (
-              <NoProducts>Aucun produit dans cette catégorie pour le moment.</NoProducts>
+              <div style={{textAlign:'center', padding:'80px 0', color:'#86868b'}}>
+                Aucun produit n'a été trouvé dans cette section.
+              </div>
             )}
           </MainContent>
-        </CategoryContainer>
+        </CategoryGrid>
       </Center>
     </PageWrapper>
   );
 }
 
-// --- getServerSideProps (identique à avant, mais on peut ajouter le comptage si besoin) ---
+// --- Data Fetching ---
+
 export async function getServerSideProps(context) {
-  const { mongooseConnect } = require('@/lib/mongoose');
-  const { Category } = require('@/models/Category');
-  const { Product } = require('@/models/Product');
-
   await mongooseConnect();
-
-  const { id } = context.query;
-  const subId = context.query.sub || null;
+  const { id, sub } = context.query;
 
   const category = await Category.findById(id).lean();
-  if (!category) return { notFound: true };
-
   const subCategories = await Category.find({ parent: id }).lean();
 
-  let targetCategoryId = id;
-  if (subId && subCategories.some(sub => sub._id.toString() === subId)) {
-    targetCategoryId = subId;
-  }
-
-  const products = await Product.find({ category: targetCategoryId })
-    .sort({ createdAt: -1 })
-    .lean();
-
-  // Optionnel : pour chaque sous-catégorie, on pourrait compter les produits
-  // Mais on le fait côté client dans cet exemple (simplicité)
+  // If a sub-category is selected, we filter by it, else we show all products of the main category
+  const filterId = sub || id;
+  
+  // Logic simple: Get products belonging to the selected category (main or sub)
+  const products = await Product.find({ category: filterId }, null, {sort:{'_id':-1}}).lean();
 
   return {
     props: {
       category: JSON.parse(JSON.stringify(category)),
       subCategories: JSON.parse(JSON.stringify(subCategories)),
       products: JSON.parse(JSON.stringify(products)),
-      activeSubId: subId || null,
+      activeSubId: sub || null,
     },
   };
 }
