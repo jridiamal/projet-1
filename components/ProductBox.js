@@ -1,3 +1,4 @@
+// components/ProductBox.js
 "use client";
 import styled, { keyframes } from "styled-components";
 import Link from "next/link";
@@ -153,6 +154,26 @@ const Title = styled(Link)`
   &:hover { color: #007bff; }
 `;
 
+// --- Nouveau : Affichage des propriétés sous forme de badges ---
+const PropertiesContainer = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: center;
+  margin-bottom: 8px;
+  min-height: 20px;
+`;
+
+const PropertyBadge = styled.span`
+  background: #f0f0f0;
+  padding: 3px 8px;
+  border-radius: 20px;
+  font-size: 0.7rem;
+  color: #555;
+  font-weight: 500;
+  line-height: 1.2;
+`;
+
 const Price = styled.div`
   font-size: 1.1rem;
   font-weight: 700;
@@ -174,13 +195,12 @@ export default function ProductBox({ _id, title, price, images = [], properties,
   const [hovered, setHovered] = useState(false);
   const [isWished, setIsWished] = useState(wished);
 
-  // --- NOUVEAU : Synchronisation avec la base de données après rafraîchissement ---
+  // Synchronisation avec la wishlist au chargement
   useEffect(() => {
     if (status === "authenticated") {
       fetch('/api/wishlist')
         .then(res => res.json())
         .then(data => {
-          // On vérifie si l'ID de ce produit est présent dans la liste des favoris de l'utilisateur
           const isCurrentlyInWishlist = data.some(item => item.product._id === _id);
           setIsWished(isCurrentlyInWishlist);
         })
@@ -202,6 +222,7 @@ export default function ProductBox({ _id, title, price, images = [], properties,
     (!selectedColor || !isCurrentVariantOutOfStock) &&
     (!currentVariant || !currentVariant.outOfStock);
 
+  // Rotation des images au survol (si pas de variantes sélectionnées)
   useEffect(() => {
     let interval;
     if (hovered && !selectedColor && !currentVariant && images.length > 1) {
@@ -238,13 +259,11 @@ export default function ProductBox({ _id, title, price, images = [], properties,
         throw new Error("Erreur serveur lors de la mise à jour des favoris");
       }
       
-      // Notifier les autres pages (comme AccountPage) qu'il y a eu un changement
       window.dispatchEvent(new CustomEvent('wishlist-updated'));
-      
       toast.success(nextValue ? "Ajouté aux favoris" : "Retiré des favoris");
       
     } catch (error) {
-      setIsWished(!nextValue); // Retour à l'état précédent en cas d'échec
+      setIsWished(!nextValue);
       toast.error("Erreur réseau");
     }
   }
@@ -282,6 +301,27 @@ export default function ProductBox({ _id, title, price, images = [], properties,
     
     toast.success("Produit ajouté au panier");
   }
+
+  // --- Génération des badges de propriétés (en excluant colorVariants) ---
+  const renderPropertyBadges = () => {
+    if (!properties || typeof properties !== 'object') return null;
+    
+    // On filtre les clés à ne pas afficher
+    const excludedKeys = ['colorVariants'];
+    const entries = Object.entries(properties).filter(([key]) => !excludedKeys.includes(key));
+    
+    if (entries.length === 0) return null;
+
+    return (
+      <PropertiesContainer>
+        {entries.map(([key, value]) => (
+          <PropertyBadge key={key}>
+            {value}
+          </PropertyBadge>
+        ))}
+      </PropertiesContainer>
+    );
+  };
 
   return (
     <Card>
@@ -346,6 +386,10 @@ export default function ProductBox({ _id, title, price, images = [], properties,
           </ColorWrapper>
         )}
         <Title href={`/product/${_id}`}>{title}</Title>
+        
+        {/* Affichage des propriétés (badges) */}
+        {renderPropertyBadges()}
+
         <Price>{price} DT <span>(HT)</span></Price>
       </Content>
     </Card>

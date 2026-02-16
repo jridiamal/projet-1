@@ -262,7 +262,7 @@ export default function CategoryPage({ category, subCategories, products, active
           <MainContent>
             <CategoryHeader>
               <Breadcrumb>
-                <Link href="/">Accueil</Link> / <Link href="/categories">Beaux Arts</Link> / {category.name}
+                <Link href="/">Accueil</Link> / <Link href="/categories">Categories</Link> / {category.name}
               </Breadcrumb>
               <CategoryTitle>{category.name}</CategoryTitle>
               {category.description && (
