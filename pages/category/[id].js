@@ -8,15 +8,14 @@ import styled from 'styled-components';
 
 // --- Styles ---
 const PageWrapper = styled.div`
-  background-color: #fff; /* Alwen fat7a kima tsawra */
+  background-color: #fff; 
   min-height: 100vh;
   padding-bottom: 100px;
 `;
 
 const TopBanner = styled.div`
-  background-color: #fce4ec; /* Lawn pink kima fel site */
   padding: 40px 0;
-  margin-bottom: 30px;
+  margin-bottom: 60px;
   text-align: center;
 `;
 
