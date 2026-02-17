@@ -131,6 +131,7 @@ excellence au service de votre savoir. Découvrez notre large sélection de four
       <Copyright>
         <span>© {new Date().getFullYear()} Frères Ben Marzouk. Tous droits réservés.</span>
         <span>Ben arous , Tunisie</span>
+        <span>Realistion: Amal Jridi</span>
       </Copyright>
     </FooterContainer>
   );

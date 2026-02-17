@@ -22,7 +22,7 @@ const TopBanner = styled.div`
 
 const Breadcrumb = styled.div`
   font-size: 0.9rem;
-    color: ${PrimaryColor};
+    color:  '#5542F6';
   text-align: center;
   a {
     text-decoration: none;
