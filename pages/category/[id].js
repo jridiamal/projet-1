@@ -16,7 +16,7 @@ const PageWrapper = styled.div`
 
 const TopBanner = styled.div`
   padding: 40px 0;
-  margin-bottom: 60px;
+  margin-top: 60px;
   text-align: center;
 `;
 
