@@ -8,229 +8,191 @@ import styled from 'styled-components';
 
 // --- Styles ---
 const PageWrapper = styled.div`
-  background-color: #f5f5f7;
+  background-color: #fff; /* Alwen fat7a kima tsawra */
   min-height: 100vh;
-  margin-top: 60px;
-  padding: 20px 0 100px 0;
+  padding-bottom: 100px;
+`;
+
+const TopBanner = styled.div`
+  background-color: #fce4ec; /* Lawn pink kima fel site */
+  padding: 40px 0;
+  margin-bottom: 30px;
+  text-align: center;
+`;
+
+const Breadcrumb = styled.div`
+  font-size: 0.9rem;
+  color: #666;
+  margin-bottom: 10px;
+  a {
+    text-decoration: none;
+    color: #333;
+    &:hover { color: #e91e63; }
+  }
 `;
 
 const CategoryContainer = styled.div`
   display: flex;
-  flex-direction: row; /* Dima row fel PC */
-  gap: 30px;
-  margin-top: 30px;
+  gap: 40px;
   align-items: flex-start;
-
   @media (max-width: 768px) {
-    flex-direction: column; /* Twalli vertical ken fel mobile */
-    gap: 15px;
+    flex-direction: column;
   }
 `;
 
 const Sidebar = styled.aside`
-  flex: 0 0 250px; /* Largeur fixe lel sidebar */
-  position: sticky;
-  top: 80px;
-  left:10px; /* Tab9a tab3a fiki ki ta3mel scroll */
-  
-  @media (max-width: 768px) {
-    flex: auto;
-    width: 100%;
-    position: static;
-  }
-`;
-
-const SidebarHeader = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 20px;
-  
-  h3 {
-    margin: 0;
-    font-size: 1.2rem;
+  flex: 0 0 220px;
+  h2 {
+    font-size: 1.1rem;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 10px;
+    margin-bottom: 15px;
     font-weight: 600;
-    color: #1d1d1f;
-  }
-
-  @media (min-width: 769px) {
-    .toggle-icon {
-      display: none;
-    }
   }
 `;
 
 const SubCategoryList = styled.ul`
   list-style: none;
-  left: -10px;
   padding: 0;
   margin: 0;
-  display: ${({ $isOpen }) => ($isOpen ? 'block' : 'none')};
-
-  @media (min-width: 769px) {
-    display: block !important;
-  }
 `;
 
 const SubCategoryItem = styled.li`
-  margin-bottom: 8px;
-
+  margin-bottom: 12px;
   a {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px;
-    border-radius: 8px;
-    color: ${({ active }) => (active ? '#007bff' : '#333')};
-    background-color: ${({ active }) => (active ? 'rgba(0, 123, 255, 0.08)' : 'transparent')};
-    font-weight: ${({ active }) => (active ? '600' : '400')};
     text-decoration: none;
-    transition: all 0.2s ease;
-
-    &:hover {
-      color: #007bff;
-      background-color: rgba(0, 123, 255, 0.05);
-    }
-
-    .count {
-      margin-left: auto;
-      background: #e9ecef;
-      padding: 2px 8px;
-      border-radius: 20px;
-      font-size: 0.75rem;
-      color: #495057;
-    }
+    color: ${props => props.active ? '#000' : '#555'};
+    font-weight: ${props => props.active ? '700' : '400'};
+    font-size: 0.95rem;
+    transition: 0.2s;
+    &:hover { color: #000; }
   }
 `;
 
 const MainContent = styled.main`
-  flex: 1; /* Hethia el mouhemma bech ya5ou el reste mta3 el l'espace */
-  display: flex;
-  flex-direction: column;
+  flex: 1;
 `;
 
-const CategoryHeader = styled.div`
-  margin-bottom: 25px;
-`;
-
-const Breadcrumb = styled.div`
-  font-size: 0.9rem;
-  color: #6c757d;
-  margin-bottom: 10px;
-  a {
-    color: #007bff;
-    text-decoration: none;
+const ContentHeader = styled.div`
+  margin-bottom: 20px;
+  h1 {
+    font-size: 1.5rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 15px;
+  }
+  p {
+    color: #666;
+    line-height: 1.5;
+    font-size: 0.9rem;
+    max-width: 800px;
   }
 `;
 
-const CategoryTitle = styled.h1`
-  font-size: 2.5rem;
-  font-weight: 800;
-  margin: 0;
-  color: #1d1d1f;
+const FilterBar = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid #eee;
+  border-bottom: 1px solid #eee;
+  padding: 10px 0;
+  margin-bottom: 30px;
+  background: #fcfcfc;
 `;
 
-const SortBar = styled.div`
+const ViewIcons = styled.div`
   display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  margin-bottom: 25px;
+  gap: 10px;
+  button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1.2rem;
+    color: #ccc;
+    &.active { color: #333; }
+  }
+`;
 
+const SortWrapper = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  span { font-size: 0.85rem; color: #666; }
   select {
-    padding: 8px 15px;
+    padding: 5px 10px;
     border: 1px solid #ddd;
-    border-radius: 20px;
+    border-radius: 4px;
     outline: none;
   }
 `;
 
-// Houni raba3na el produits fel PC
 const ProductsGrid = styled.div`
-  display: flex;
-  flex-wrap: wrap; /* Ykhallihom yjou ba7dha b3adh'hom */
-  flex-direction: row; /* Hia row par défaut ama n'akdouha */
+  display: grid;
+  grid-template-columns: repeat(4, 1fr); /* 4 produits kima fel tsawra */
   gap: 20px;
-
-  /* Style mta3 el ProductBox (ken mouch réglé fi westou) */
-  & > * {
-    flex: 0 0 calc(33.33% - 14px); /* 3 produits par ligne fel PC */
-    min-width: 200px;
-  }
-
-  @media (max-width: 1024px) {
-    & > * {
-      flex: 0 0 calc(50% - 10px); /* 2 produits par ligne fel tablette */
-    }
-  }
-
-  @media (max-width: 600px) {
-    & > * {
-      flex: 0 0 100%; /* 1 produit par ligne fel mobile */
-    }
-  }
+  @media (max-width: 1024px) { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 768px) { grid-template-columns: repeat(2, 1fr); }
 `;
 
-const NoProducts = styled.p`
-  text-align: center;
-  color: #6c757d;
-  padding: 50px 0;
-`;
-
-export default function CategoryPage({
-  category,
-  subCategories,
-  products,
-  activeSubId,
-  counts,
-}) {
+export default function CategoryPage({ category, subCategories, products, activeSubId, counts }) {
   const [sort, setSort] = useState('default');
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [view, setView] = useState('grid');
 
   const sortedProducts = [...products];
   if (sort === 'priceAsc') sortedProducts.sort((a, b) => a.price - b.price);
   else if (sort === 'priceDesc') sortedProducts.sort((a, b) => b.price - a.price);
-  else if (sort === 'nameAsc') sortedProducts.sort((a, b) => a.title.localeCompare(b.title));
-  else if (sort === 'nameDesc') sortedProducts.sort((a, b) => b.title.localeCompare(a.title));
 
   return (
     <PageWrapper>
       <Header />
+      
+      {/* Banner kima fel photo */}
+      <TopBanner>
+        <Center>
+          <Breadcrumb>
+            <Link href="/">Accueil</Link> / Parascolaires
+          </Breadcrumb>
+        </Center>
+      </TopBanner>
+
       <Center>
         <CategoryContainer>
-       
-
-          <MainContent>
-            <CategoryHeader>
-              <Breadcrumb>
-                <Link href="/">Accueil</Link> / <Link href="/categories">Catégories</Link> / {category.name}
-              </Breadcrumb>
-              <CategoryTitle>{category.name}</CategoryTitle>
-            </CategoryHeader>
-
-              <Sidebar>
-            <SidebarHeader onClick={() => setSidebarOpen(!sidebarOpen)}>
-              <span className="toggle-icon">{sidebarOpen ? '▲' : '▼'}</span>
-            </SidebarHeader>
-            <SubCategoryList $isOpen={sidebarOpen}>
-              <SubCategoryItem active={!activeSubId}>
-                <Link href={`/category/${category._id}`}>
-                  <span>Tous les produits</span>
-                  <span className="count">{counts.total}</span>
-                </Link>
-              </SubCategoryItem>
+          {/* Sidebar ala jnab */}
+          <Sidebar>
+            <h2>{category.name}</h2>
+            <SubCategoryList>
               {subCategories.map((sub) => (
                 <SubCategoryItem key={sub._id} active={activeSubId === sub._id}>
                   <Link href={`/category/${category._id}?sub=${sub._id}`}>
-                    {sub.image && (
-                      <img src={sub.image} alt="" width="24" height="24" style={{ borderRadius: '4px' }} />
-                    )}
-                    <span>{sub.name}</span>
-                    <span className="count">{counts[sub._id] || 0}</span>
+                    {sub.name}
                   </Link>
                 </SubCategoryItem>
               ))}
             </SubCategoryList>
           </Sidebar>
+
+          {/* Content principal */}
+          <MainContent>
+            <ContentHeader>
+              <h1>{category.name}</h1>
+              <p>Accompagnez la réussite scolaire avec nos livres parascolaires. Révisions, exercices, méthodologie : de <strong>primaire</strong> au <strong>lycée</strong>.</p>
+            </ContentHeader>
+
+            <FilterBar>
+              <ViewIcons>
+                <button className={view === 'grid' ? 'active' : ''} onClick={() => setView('grid')}>⠿</button>
+                <button className={view === 'list' ? 'active' : ''} onClick={() => setView('list')}>☰</button>
+              </ViewIcons>
+              
+              <SortWrapper>
+                <span>Trier par :</span>
+                <select value={sort} onChange={e => setSort(e.target.value)}>
+                  <option value="default">Sélectionner</option>
+                  <option value="priceAsc">Prix croissant</option>
+                  <option value="priceDesc">Prix décroissant</option>
+                </select>
+              </SortWrapper>
+            </FilterBar>
 
             {sortedProducts.length > 0 ? (
               <ProductsGrid>
@@ -239,7 +201,7 @@ export default function CategoryPage({
                 ))}
               </ProductsGrid>
             ) : (
-              <NoProducts>Aucun produit trouvé.</NoProducts>
+              <p>Aucun produit trouvé.</p>
             )}
           </MainContent>
         </CategoryContainer>
@@ -248,6 +210,7 @@ export default function CategoryPage({
   );
 }
 
+// ... El getServerSideProps tkhalliha kima hia bedhabt ma tbadalch fiha ...
 export async function getServerSideProps(context) {
   const { mongooseConnect } = require('@/lib/mongoose');
   const { Category } = require('@/models/Category');
