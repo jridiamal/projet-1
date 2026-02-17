@@ -5,6 +5,7 @@ const CategorySchema = new Schema({
   // Utiliser Schema.Types.ObjectId au lieu de mongoose.Types.ObjectId
   parent: {type: Schema.Types.ObjectId, ref: 'Category'},
   properties: [{type: Object}],
+  description,
   image: {type: String}, 
 });
 
