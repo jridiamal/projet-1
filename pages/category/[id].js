@@ -181,10 +181,8 @@ export default function CategoryPage({ category, subCategories, products, active
             <ContentHeader>
               <h1>{category.name}</h1>
               <p>
-                Accompagnez la réussite scolaire avec nos livres parascolaires. 
-                Révisions, exercices, méthodologie : de <strong>primaire</strong> au <strong>lycée</strong>. 
-                Librairie El Mourouj, votre allié pour progresser à tout rythme.
-              </p>
+    {category.description ? category.description : "Bienvenue dans notre boutique."}
+  </p>
             </ContentHeader>
 
             <FilterBar>
