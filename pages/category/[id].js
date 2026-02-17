@@ -22,11 +22,11 @@ const TopBanner = styled.div`
 
 const Breadcrumb = styled.div`
   font-size: 0.9rem;
-  color: #6c757d;
+  color: "rgba(255, 255, 255, 0.85)";
   text-align: center;
   a {
     text-decoration: none;
-    color: #007bff;
+    color: "rgba(255, 255, 255, 0.85)";
     &:hover { color: #000; }
   }
 `;
