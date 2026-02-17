@@ -12,7 +12,7 @@ const PageWrapper = styled.div`
   min-height: 100vh;
   margin-top: 60px;
   padding: 20px 0;
-  width: 1000px;
+  width: full;
 `;
 
 const TopBanner = styled.div`
@@ -26,7 +26,7 @@ const Breadcrumb = styled.div`
   text-align: center;
   a {
     text-decoration: none;
-    color: ${PrimaryColor};
+    color:  '#5542F6';
     &:hover { color: #000; }
   }
 `;
@@ -67,8 +67,7 @@ const SubCategoryItem = styled.li`
     font-weight: ${props => props.active ? '700' : '400'};
     font-size: 0.95rem;
     transition: 0.2s;
-    &:hover {     color: ${PrimaryColor};
- }
+    &:hover { color:  '#5542F6' }
   }
 `;
 
