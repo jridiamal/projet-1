@@ -3,6 +3,7 @@ import { Product } from "@/models/Product";
 import { Order } from "@/models/Order";
 import clientPromise from "@/lib/mongodb";
 import { sendEmail } from "@/lib/mailer";
+import { Category } from "@/models/Category";
 
 export default async function handler(req, res) {
   await mongooseConnect();
@@ -26,6 +27,7 @@ export default async function handler(req, res) {
       paymentMethod = "Paiement à la livraison"
     } = req.body;
 
+    // Validation des données
     if (!name || !email || !phone || !streetAddress) {
       return res.status(400).json({ 
         success: false, 
@@ -43,18 +45,27 @@ export default async function handler(req, res) {
     const productIds = cartProducts.map(p => p._id);
     const productsFromDb = await Product.find({ _id: { $in: productIds } });
 
-    const line_items = cartProducts.map(p => {
+    // --- EL FIX HNA: Promise.all m3a async (p) ---
+    const line_items = await Promise.all(cartProducts.map(async (p) => {
       const product = productsFromDb.find(pr => pr._id.toString() === p._id.toString());
       if (!product) {
         console.error(`Produit non trouvé: ${p._id}`);
         return null;
       }
 
+      // 1. Njibou el catégorie name
+      let categoryName = "N/A";
+      if (product.category) {
+        const categoryData = await Category.findById(product.category);
+        categoryName = categoryData ? categoryData.name : "N/A";
+      }
+
+      // 2. Logic mta3 el colorVariants
       let colorVariant = null;
       if (product?.properties?.colorVariants?.length > 0 && p.colorId) {
         colorVariant = product.properties.colorVariants.find(
           v => v._id.toString() === p.colorId
-        ) || null;
+        ) || null;   
       }
 
       const quantity = Number(p.quantity || 1);
@@ -63,27 +74,32 @@ export default async function handler(req, res) {
       return {
         productId: product._id.toString(),
         productTitle: product.title,
+        categoryName: categoryName, // <--- Tawa ma3adech famma erreur await
         reference: product.reference || "N/A",
-        color: colorVariant?.color || p.color || "default",
+        color: colorVariant?.color || p.color || "Standard",
         colorId: colorVariant ? colorVariant._id.toString() : null,
         quantity,
         price,
         image: colorVariant ? colorVariant.imageUrl : product.images?.[0] || "",
       };
-    }).filter(Boolean);
+    }));
 
-    if (line_items.length === 0) {
+    // Filter el null items
+    const final_line_items = line_items.filter(Boolean);
+
+    if (final_line_items.length === 0) {
       return res.status(400).json({ 
         success: false, 
         error: "Aucun produit disponible" 
       });
     }
 
-    const total = line_items.reduce(
+    const total = final_line_items.reduce(
       (sum, item) => sum + (item.price * item.quantity), 
       0
     );
 
+    // Create the Order
     const order = await Order.create({
       userId: userId || null,
       name,
@@ -91,7 +107,7 @@ export default async function handler(req, res) {
       phone,
       streetAddress,
       country: country || "Tunisie",
-      line_items,
+      line_items: final_line_items,
       total,
       paid: false,
       status: "En attente",
@@ -99,30 +115,25 @@ export default async function handler(req, res) {
       createdAt: new Date(),
     });
 
+    // --- Emails Notification ---
     try {
       await sendEmail({
         to: "societefbm484@gmail.com",
         subject: "🛒 Nouvelle commande client",
         html: `
           <h2>Nouvelle commande de ${name}</h2>
-          <p><strong>Email:</strong> ${email}</p>
-          <p><strong>Téléphone:</strong> ${phone}</p>
-          <p><strong>Adresse:</strong> ${streetAddress}</p>
           <p><strong>Total:</strong> ${total} DT</p>
-          <p><strong>ID Commande:</strong> ${order._id}</p>
-          <h3>Produits commandés:</h3>
+          <p><strong>Détails:</strong></p>
           <ul>
-            ${line_items.map(i => 
-              `<li>${i.quantity}x ${i.productTitle} (${i.color}) - ${i.price} DT = ${i.quantity * i.price} DT</li>`
+            ${final_line_items.map(i => 
+              `<li>${i.quantity}x ${i.productTitle} (${i.categoryName}) - ${i.price} DT</li>`
             ).join("")}
           </ul>
-          <p><strong>Total général:</strong> ${total} DT</p>
         `,
       });
-    } catch (emailError) {
-      console.error("Erreur email admin:", emailError);
-    }
+    } catch (e) { console.error("Email Admin Error:", e); }
 
+    // (Notification lel employees approved...)
     try {
       const client = await clientPromise;
       const db = client.db("company_db");
@@ -130,50 +141,23 @@ export default async function handler(req, res) {
       const approvedEmployees = await employeesCol.find({ status: "approved" }).toArray();
 
       for (const emp of approvedEmployees) {
-        try {
-          await sendEmail({
-            to: emp.email,
-            subject: `📦 Nouvelle commande client - ${name}`,
-            html: `
-              <h3>Nouvelle commande à traiter</h3>
-              <p><b>Client:</b> ${name}</p>
-              <p><b>Email:</b> ${email}</p>
-              <p><b>Téléphone:</b> ${phone}</p>
-              <p><b>Adresse:</b> ${streetAddress}</p>
-              <p><b>Total:</b> ${total} DT</p>
-              <h4>Produits:</h4>
-              <ul>
-                ${line_items.map(i => 
-                  `<li>${i.quantity}x ${i.productTitle} (${i.color}) - ${i.price} DT</li>`
-                ).join("")}
-              </ul>
-              <p><strong>ID Commande:</strong> ${order._id}</p>
-              <br/>
-              <a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/orders" 
-                 style="background-color: #2563eb; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">
-                Voir la commande
-              </a>
-            `,
-          });
-        } catch (empEmailError) {
-          console.error(`Erreur email employé ${emp.email}:`, empEmailError);
-        }
+        await sendEmail({
+          to: emp.email,
+          subject: `📦 Nouvelle commande - ${name}`,
+          html: `<p>Une nouvelle commande de <b>${total} DT</b> est en attente.</p><a href="${process.env.NEXTAUTH_URL}/orders">Voir Orders</a>`,
+        });
       }
-    } catch (employeesError) {
-      console.error("Erreur récupération employés:", employeesError);
-    }
+    } catch (e) { console.error("Email Employees Error:", e); }
 
     return res.status(201).json({ 
       success: true, 
       message: "Commande créée avec succès",
       orderId: order._id.toString(),
-      orderDate: order.createdAt,
       total: total
     });
 
   } catch (err) {
     console.error("CHECKOUT ERROR:", err);
-    
     return res.status(500).json({ 
       success: false, 
       error: "Erreur serveur lors du checkout."
