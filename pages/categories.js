@@ -19,7 +19,7 @@ const PageWrapper = styled.div`
 const SearchWrapper = styled.div`
   margin: 20px 0;
   display: flex;
-  justify-content: center;
+  justify-content: flex-end;
 `;
 
 const SearchInput = styled.input`
