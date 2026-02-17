@@ -8,26 +8,26 @@ import styled from 'styled-components';
 
 // --- Styles ---
 const PageWrapper = styled.div`
-   background-color: #f5f5f7;
+  background-color: #fff;
   min-height: 100vh;
   margin-top: 60px;
   padding: 20px 0;
 `;
 
 const TopBanner = styled.div`
-  padding: 40px 0;
-  margin-top: 60px;
-  text-align: center;
+  background-color: #fce4ec; /* Lawn el pink khfif kima fel tsawra */
+  padding: 20px 0;
+  margin-bottom: 40px;
 `;
 
 const Breadcrumb = styled.div`
   font-size: 0.9rem;
   color: #666;
-  margin-bottom: 10px;
+  text-align: center;
   a {
     text-decoration: none;
-    color: #333;
-    &:hover { color: #e91e63; }
+    color: #666;
+    &:hover { color: #000; }
   }
 `;
 
@@ -44,6 +44,7 @@ const Sidebar = styled.aside`
   flex: 0 0 220px;
   h2 {
     font-size: 1.1rem;
+    text-transform: uppercase;
     border-bottom: 1px solid #eee;
     padding-bottom: 10px;
     margin-bottom: 15px;
@@ -74,18 +75,19 @@ const MainContent = styled.main`
 `;
 
 const ContentHeader = styled.div`
-  margin-bottom: 20px;
+  margin-bottom: 25px;
   h1 {
-    font-size: 1.5rem;
+    font-size: 1.6rem;
     text-transform: uppercase;
     letter-spacing: 1px;
     margin-bottom: 15px;
   }
   p {
     color: #666;
-    line-height: 1.5;
-    font-size: 0.9rem;
-    max-width: 800px;
+    line-height: 1.6;
+    font-size: 0.95rem;
+    max-width: 900px;
+    strong { color: #000; }
   }
 `;
 
@@ -95,20 +97,21 @@ const FilterBar = styled.div`
   align-items: center;
   border-top: 1px solid #eee;
   border-bottom: 1px solid #eee;
-  padding: 10px 0;
+  padding: 12px 0;
   margin-bottom: 30px;
-  background: #fcfcfc;
 `;
 
 const ViewIcons = styled.div`
   display: flex;
-  gap: 10px;
+  gap: 15px;
   button {
     background: none;
     border: none;
     cursor: pointer;
-    font-size: 1.2rem;
+    font-size: 1.3rem;
     color: #ccc;
+    display: flex;
+    align-items: center;
     &.active { color: #333; }
   }
 `;
@@ -117,21 +120,24 @@ const SortWrapper = styled.div`
   display: flex;
   align-items: center;
   gap: 10px;
-  span { font-size: 0.85rem; color: #666; }
+  span { font-size: 0.9rem; color: #666; }
   select {
-    padding: 5px 10px;
+    padding: 6px 12px;
     border: 1px solid #ddd;
     border-radius: 4px;
     outline: none;
+    background: #fff;
+    cursor: pointer;
   }
 `;
 
 const ProductsGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(4, 1fr); /* 4 produits kima fel tsawra */
-  gap: 20px;
-  @media (max-width: 1024px) { grid-template-columns: repeat(3, 1fr); }
-  @media (max-width: 768px) { grid-template-columns: repeat(2, 1fr); }
+  grid-template-columns: repeat(4, 1fr);
+  gap: 25px;
+  @media (max-width: 1100px) { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 850px) { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 500px) { grid-template-columns: 1fr; }
 `;
 
 export default function CategoryPage({ category, subCategories, products, activeSubId, counts }) {
@@ -146,18 +152,17 @@ export default function CategoryPage({ category, subCategories, products, active
     <PageWrapper>
       <Header />
       
-      {/* Banner kima fel photo */}
+      {/* Breadcrumb Section kima fel tsawra */}
       <TopBanner>
         <Center>
           <Breadcrumb>
-            <Link href="/">Accueil</Link> / Parascolaires
+            <Link href="/">Accueil</Link> / <span>{category.name}</span>
           </Breadcrumb>
         </Center>
       </TopBanner>
 
       <Center>
         <CategoryContainer>
-          {/* Sidebar ala jnab */}
           <Sidebar>
             <h2>{category.name}</h2>
             <SubCategoryList>
@@ -171,11 +176,14 @@ export default function CategoryPage({ category, subCategories, products, active
             </SubCategoryList>
           </Sidebar>
 
-          {/* Content principal */}
           <MainContent>
             <ContentHeader>
               <h1>{category.name}</h1>
-              <p>Accompagnez la réussite scolaire avec nos livres parascolaires. Révisions, exercices, méthodologie : de <strong>primaire</strong> au <strong>lycée</strong>.</p>
+              <p>
+                Accompagnez la réussite scolaire avec nos livres parascolaires. 
+                Révisions, exercices, méthodologie : de <strong>primaire</strong> au <strong>lycée</strong>. 
+                Librairie El Mourouj, votre allié pour progresser à tout rythme.
+              </p>
             </ContentHeader>
 
             <FilterBar>
@@ -201,7 +209,7 @@ export default function CategoryPage({ category, subCategories, products, active
                 ))}
               </ProductsGrid>
             ) : (
-              <p>Aucun produit trouvé.</p>
+              <p style={{textAlign:'center', padding:'50px'}}>Aucun produit trouvé dans cette catégorie.</p>
             )}
           </MainContent>
         </CategoryContainer>
@@ -210,7 +218,6 @@ export default function CategoryPage({ category, subCategories, products, active
   );
 }
 
-// ... El getServerSideProps tkhalliha kima hia bedhabt ma tbadalch fiha ...
 export async function getServerSideProps(context) {
   const { mongooseConnect } = require('@/lib/mongoose');
   const { Category } = require('@/models/Category');
