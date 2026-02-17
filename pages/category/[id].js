@@ -12,24 +12,25 @@ const PageWrapper = styled.div`
   min-height: 100vh;
   margin-top: 60px;
   padding: 20px 0;
+  width: full;
 `;
 
 const TopBanner = styled.div`
-  background-color: #fce4ec; /* Lawn el pink khfif kima fel tsawra */
   padding: 20px 0;
   margin-bottom: 40px;
 `;
 
 const Breadcrumb = styled.div`
   font-size: 0.9rem;
-  color: #666;
+  color: #6c757d;
   text-align: center;
   a {
     text-decoration: none;
-    color: #666;
+    color: #007bff;
     &:hover { color: #000; }
   }
 `;
+ 
 
 const CategoryContainer = styled.div`
   display: flex;
@@ -156,7 +157,7 @@ export default function CategoryPage({ category, subCategories, products, active
       <TopBanner>
         <Center>
           <Breadcrumb>
-            <Link href="/">Accueil</Link> / <span>{category.name}</span>
+         <Link href="/">Accueil</Link> / <Link href="/categories">Catégories</Link> / {category.name}         
           </Breadcrumb>
         </Center>
       </TopBanner>
