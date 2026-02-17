@@ -20,6 +20,7 @@ const OrderSchema = new Schema(
         productId: String,
         productTitle: String,
         reference: String,
+categoryName: String,
         color: String,
         quantity: Number,
         price: Number,
