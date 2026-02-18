@@ -19,7 +19,7 @@ const Card = styled.div`
   background: #fff;
   border-radius: 12px;
   padding: 15px;
-  width: 1000%;
+  width: 100%;
   max-width: 1200px;
   margin: 0 auto 15px;
   box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
@@ -133,7 +133,7 @@ const DropdownMenu = styled.div`
 `;
 
 const OrdersTable = styled.table`
-  width: 100%;
+  width: 200%;
   border-collapse: collapse;
   margin-top: 15px;
   @media (max-width: 900px) {
@@ -166,6 +166,7 @@ const OrdersTable = styled.table`
 
 const TableHeader = styled.th`
   text-align: left;
+ 
   padding: 12px;
   background: #f8fafc;
   color: #64748b;
