@@ -540,13 +540,13 @@ export default function CartPage() {
                     Informations de commande
                   </Title>
                   <StyledInput 
-                    placeholder="Nom complet *" 
+                    placeholder="Nom complet " 
                     value={name} 
                     onChange={e => setName(e.target.value)}
                     required
                   />
                   <StyledInput 
-                    placeholder="Email *" 
+                    placeholder="Email " 
                     value={email} 
                     onChange={e => setEmail(e.target.value)}
                     required
@@ -558,7 +558,7 @@ export default function CartPage() {
                     required
                   />
                   <StyledInput 
-                    placeholder="Adresse *" 
+                    placeholder="Adresse " 
                     value={streetAddress} 
                     onChange={e => setStreetAddress(e.target.value)}
                     required
