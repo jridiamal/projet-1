@@ -133,9 +133,10 @@ const DropdownMenu = styled.div`
 `;
 
 const OrdersTable = styled.table`
-  width: 200%;
+  width: 100%;
   border-collapse: collapse;
   margin-top: 15px;
+  table-layout: auto;
   @media (max-width: 900px) {
     display: block;
     thead { display: none; }
