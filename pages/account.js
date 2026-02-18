@@ -19,7 +19,7 @@ const Card = styled.div`
   background: #fff;
   border-radius: 12px;
   padding: 15px;
-  width: 100%;
+  width: 1000%;
   max-width: 1200px;
   margin: 0 auto 15px;
   box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);

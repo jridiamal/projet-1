@@ -6,7 +6,7 @@ const OrderSchema = new Schema(
     orderNumber: { 
       type: String, 
       unique: true, 
-      sparse: true // هذي هي اللي تمنع الـ Duplicate Error للقيم الـ null
+      sparse: true 
     },
     userId: String,
     name: String,
@@ -33,10 +33,9 @@ categoryName: String,
     paid: { type: Boolean, default: false },
     status: { type: String, default: "En attente" },
     
-    // ✅ AJOUTEZ CES CHAMPS POUR LES NOTIFICATIONS
     employeeNotifications: {
       sent: { type: Boolean, default: false },
-      to: [{ type: String }], // Emails des employés notifiés
+      to: [{ type: String }], 
       employeeCount: { type: Number, default: 0 },
       employeeNames: [{ type: String }],
       sentAt: { type: Date },
