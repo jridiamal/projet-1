@@ -5,17 +5,15 @@ import Center from "@/components/Center";
 import styled from "styled-components";
 import Link from "next/link";
 import ProductBox from "@/components/ProductBox";
-import { useState } from "react"; // Import de useState
+import { useState } from "react";
 
-// --- Styled Components ---
 const PageWrapper = styled.div`
   background-color: #f5f5f7;
   min-height: 100vh;
   margin-top: 60px;
-padding: 20px 0 100px 0;
+  padding: 20px 0 100px 0;
 `;
 
-// Nouveau style pour la barre de recherche
 const SearchWrapper = styled.div`
   margin: 20px 0;
   display: flex;
@@ -30,11 +28,11 @@ const SearchInput = styled.input`
   border: 1px solid #ccc;
   font-size: 1rem;
   outline: none;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
   transition: all 0.3s;
   &:focus {
     border-color: #007bff;
-    box-shadow: 0 2px 10px rgba(0,123,255,0.2);
+    box-shadow: 0 2px 10px rgba(0, 123, 255, 0.2);
   }
 `;
 
@@ -60,7 +58,9 @@ const BackArrow = styled(Link)`
   transition: transform 0.2s;
   display: flex;
   align-items: center;
-  &:hover { transform: translateX(-5px); }
+  &:hover {
+    transform: translateX(-5px);
+  }
 `;
 
 const SectionTitle = styled.h2`
@@ -76,7 +76,9 @@ const ShowAllLink = styled(Link)`
   color: ${PrimaryBlue};
   text-decoration: none;
   font-weight: 600;
-  &:hover { text-decoration: underline; }
+  &:hover {
+    text-decoration: underline;
+  }
 `;
 
 const ProductsGrid = styled.div`
@@ -98,9 +100,9 @@ const ShowMoreCard = styled(Link)`
   gap: 10px;
   min-height: 350px;
   transition: all 0.3s ease;
-  &:hover { 
-    background: #d2d2d7; 
-    color: #000; 
+  &:hover {
+    background: #d2d2d7;
+    color: #000;
     transform: translateY(-5px);
   }
 `;
@@ -112,35 +114,34 @@ const NoResults = styled.div`
   font-size: 1.2rem;
 `;
 
-// --- Main Component ---
 export default function CategoriesPage({ categoriesWithProducts = [] }) {
-  const [phrase, setPhrase] = useState(""); // État pour la recherche
+  const [phrase, setPhrase] = useState("");
 
-  // Logique de filtrage
-  const filteredCategories = categoriesWithProducts.map(cat => {
-    // On filtre les produits qui correspondent au nom
-    const filteredProducts = cat.products.filter(p => 
-      p.title.toLowerCase().includes(phrase.toLowerCase())
-    );
-    
-    // On retourne la catégorie seulement si le nom de la catégorie correspond 
-    // OU si elle contient des produits qui correspondent
-    if (cat.name.toLowerCase().includes(phrase.toLowerCase()) || filteredProducts.length > 0) {
-      return { ...cat, products: filteredProducts };
-    }
-    return null;
-  }).filter(cat => cat !== null);
+  const filteredCategories = categoriesWithProducts
+    .map((cat) => {
+      const filteredProducts = cat.products.filter((p) =>
+        p.title.toLowerCase().includes(phrase.toLowerCase())
+      );
+      if (
+        cat.name.toLowerCase().includes(phrase.toLowerCase()) ||
+        filteredProducts.length > 0
+      ) {
+        return { ...cat, products: filteredProducts };
+      }
+      return null;
+    })
+    .filter((cat) => cat !== null);
 
   return (
     <PageWrapper>
       <Header />
       <Center>
         <SearchWrapper>
-          <SearchInput 
+          <SearchInput
             autoFocus
             value={phrase}
-            onChange={ev => setPhrase(ev.target.value)}
-            placeholder="Rechercher un produit ou une catégorie..." 
+            onChange={(ev) => setPhrase(ev.target.value)}
+            placeholder="Rechercher un produit ou une catégorie..."
           />
         </SearchWrapper>
 
@@ -148,21 +149,32 @@ export default function CategoriesPage({ categoriesWithProducts = [] }) {
           filteredCategories.map((cat, index) => (
             <CategorySection key={cat._id}>
               <CategoryHeader>
-                {index === 0 && phrase === "" && <BackArrow href={"/"}>←</BackArrow>}
+                {index === 0 && phrase === "" && (
+                  <BackArrow href={"/"}>←</BackArrow>
+                )}
                 <SectionTitle>{cat.name}</SectionTitle>
-                <ShowAllLink href={`/category/${cat._id}`}>Voir tout</ShowAllLink>
+                <ShowAllLink href={`/category/${cat._id}`}>
+                  Voir tout
+                </ShowAllLink>
               </CategoryHeader>
 
               <ProductsGrid>
-                {cat.products.map(product => (
+                {cat.products.map((product) => (
                   <ProductBox key={product._id} {...product} />
                 ))}
-
-                {/* On cache "Découvrir plus" si on est en train de filtrer pour plus de clarté */}
                 {phrase === "" && (
                   <ShowMoreCard href={`/category/${cat._id}`}>
                     <span>Découvrir plus</span>
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                    <svg
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
                       <line x1="5" y1="12" x2="19" y2="12"></line>
                       <polyline points="12 5 19 12 12 19"></polyline>
                     </svg>
@@ -179,38 +191,43 @@ export default function CategoriesPage({ categoriesWithProducts = [] }) {
   );
 }
 
-// --- Server Side Data Fetching (Inchangé) ---
 export async function getServerSideProps() {
-    const { mongooseConnect } = require("@/lib/mongoose");
-    const { Category } = require("@/models/Category");
-    const { Product } = require("@/models/Product");
+  const { mongooseConnect } = require("@/lib/mongoose");
+  const { Category } = require("@/models/Category");
+  const { Product } = require("@/models/Product");
 
-    await mongooseConnect();
-    
-    const categories = await Category.find();
-    const categoriesWithProducts = [];
+  await mongooseConnect();
 
-    for (const cat of categories) {
-        const subCats = await Category.find({parent: cat._id});
-        const catIds = [cat._id, ...subCats.map(c => c._id)];
+  const categories = await Category.find();
+  const categoriesWithProducts = [];
 
-        const products = await Product.find({ category: {$in: catIds} }, null, { 
-            limit: 3, 
-            sort: { '_id': -1 } 
-        });
+  for (const cat of categories) {
+    const subCats = await Category.find({ parent: cat._id });
+    const catIds = [cat._id, ...subCats.map((c) => c._id)];
 
-        if (products.length > 0) {
-            categoriesWithProducts.push({
-                _id: cat._id.toString(),
-                name: cat.name,
-                products: JSON.parse(JSON.stringify(products)),
-            });
-        }
+    const products = await Product.find(
+      { category: { $in: catIds } },
+      null,
+      {
+        limit: 3,
+        sort: { _id: -1 },
+      }
+    );
+
+    if (products.length > 0) {
+      categoriesWithProducts.push({
+        _id: cat._id.toString(),
+        name: cat.name,
+        products: JSON.parse(JSON.stringify(products)),
+      });
     }
+  }
 
-    return { 
-      props: { 
-        categoriesWithProducts: JSON.parse(JSON.stringify(categoriesWithProducts)) 
-      } 
-    };
+  return {
+    props: {
+      categoriesWithProducts: JSON.parse(
+        JSON.stringify(categoriesWithProducts)
+      ),
+    },
+  };
 }
