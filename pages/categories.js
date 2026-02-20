@@ -12,7 +12,7 @@ const PageWrapper = styled.div`
   background-color: #f5f5f7;
   min-height: 100vh;
   margin-top: 60px;
-  padding: 20px 0;
+padding: 20px 0 100px 0;
 `;
 
 // Nouveau style pour la barre de recherche
