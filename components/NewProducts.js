@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 import axios from "axios";
 
-// --- Animations ---
 const pulse = keyframes`
   0% { transform: scale(1); opacity: 1; }
   50% { transform: scale(1.1); opacity: 0.7; }
@@ -22,7 +21,6 @@ const fadeInLeft = keyframes`
   to { opacity: 1; transform: translateX(0); }
 `;
 
-// --- Styled Components ---
 const Section = styled.section`
   padding: 40px 0;
   background: #fdfdfd;
@@ -87,7 +85,7 @@ const FilterWrapper = styled.div`
 `;
 
 const NavButton = styled.button`
-  display: none; /* مخفي دائماً في الموبايل */
+  display: none; 
   @media screen and (min-width: 768px) {
     display: ${props => props.show ? 'flex' : 'none'};
     align-items: center;
@@ -146,7 +144,6 @@ const StyledButton = styled.button`
   &:hover { background: #000; transform: translateY(-2px); }
 `;
 
-// --- Component Logic ---
 export default function NewProducts({ products }) {
   const [categories, setCategories] = useState([]);
   const [activeFilter, setActiveFilter] = useState("all");
@@ -159,11 +156,16 @@ export default function NewProducts({ products }) {
     axios.get('/api/categories').then(res => setCategories(res.data));
   }, []);
 
+  // Met à jour les produits affichés en fonction du filtre actif
   useEffect(() => {
     if (activeFilter === "all") {
       setDisplayProducts(products.slice(0, 8));
     } else {
-      const filtered = products.filter(p => p.category === activeFilter);
+      const filtered = products.filter(p => {
+        // p.category peut être un objet { _id, name } ou directement l'ID (string)
+        const catId = p.category?._id || p.category;
+        return catId === activeFilter;
+      });
       setDisplayProducts(filtered);
     }
   }, [activeFilter, products]);
@@ -182,6 +184,11 @@ export default function NewProducts({ products }) {
       filterWrapperRef.current.scrollBy({ left: offset, behavior: 'smooth' });
     }
   };
+
+  // Initialise les flèches après le chargement des catégories
+  useEffect(() => {
+    updateArrows();
+  }, [categories]);
 
   return (
     <Section>

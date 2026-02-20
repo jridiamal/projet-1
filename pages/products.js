@@ -22,7 +22,7 @@ const SearchWrapper = styled.div`
 `;
 
 const SearchInput = styled.input`
-  width: 100%;
+   width: 100%;
   max-width: 500px;
   padding: 12px 20px;
   border-radius: 25px;
