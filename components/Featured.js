@@ -4,7 +4,6 @@ import ButtonLink from "@/components/ButtonLink";
 import { useContext } from "react";
 import { CartContext } from "@/components/CartContext";
 
-// Arrière-plan avec un dégradé doux et une texture subtile
 const Bg = styled.div`
   width: 100%;
   min-height: 30vh;
@@ -18,7 +17,6 @@ const Bg = styled.div`
   position: relative;
   overflow: hidden;
 
-  /* Élément décoratif (cercle flou) pour moderniser */
   &::before {
     content: "";
     position: absolute;
@@ -153,7 +151,6 @@ const ButtonsWrapper = styled.div`
   }
 `;
 
-// Bouton principal avec design moderne et micro-interactions
 const PrimaryButtonLink = styled(ButtonLink)`
   background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
   color: white;
@@ -173,7 +170,7 @@ const PrimaryButtonLink = styled(ButtonLink)`
   position: relative;
   overflow: hidden;
 
-  /* Effet de brillance au survol */
+  
   &::before {
     content: "";
     position: absolute;
@@ -223,7 +220,7 @@ export default function Featured({ product }) {
     <Bg>
       <Center>
         <ColumnsWrapper>
-          {/* Colonne de texte */}
+          
           <Column>
             <Title>
               Société <br /> <span>Frères Ben Marzouk</span>
@@ -240,7 +237,7 @@ export default function Featured({ product }) {
             </ButtonsWrapper>
           </Column>
 
-          {/* Colonne image */}
+          
           <Column>
             <img
               src="/45.png"
