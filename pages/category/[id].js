@@ -11,8 +11,8 @@ const PageWrapper = styled.div`
   background-color: #fff;
   min-height: 100vh;
   margin-top: 60px;
-  padding: 20px 0;
-  width: full;
+padding: 20px 0 100px 0;
+ width: full;
 `;
 
 const TopBanner = styled.div`
@@ -134,6 +134,7 @@ const SortWrapper = styled.div`
 
 const ProductsGrid = styled.div`
   display: grid;
+  align-items: stretch;
   grid-template-columns: repeat(4, 1fr);
   gap: 25px;
   @media (max-width: 1100px) { grid-template-columns: repeat(3, 1fr); }

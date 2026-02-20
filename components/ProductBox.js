@@ -1,4 +1,3 @@
-// components/ProductBox.js
 "use client";
 import styled, { keyframes } from "styled-components";
 import Link from "next/link";
