@@ -136,7 +136,7 @@ const OrdersTable = styled.table`
   width: 100%;
   border-collapse: collapse;
   margin-top: 15px;
-  @media (max-width: 2000px) {
+  @media (max-width: 1000px) {
     display: block;
     thead { display: none; }
     tr {
