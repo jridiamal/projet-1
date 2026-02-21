@@ -76,7 +76,7 @@ const Title = styled.h1`
     display: block;
     margin-top: 5px;
     font-size: 1.5rem;
-    color: primary; 
+    color: "#1e40af"; 
     font-weight: 600;
   }
 

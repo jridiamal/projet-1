@@ -123,7 +123,7 @@ excellence au service de votre savoir. Découvrez notre large sélection de four
 
         <NavColumn>
           <h3>Aide & Contact</h3>
-<StyledLink href="mailto:societefbm484@gmail.com">Contact</StyledLink>       
+        <StyledLink href="mailto:societefbm484@gmail.com">Contact</StyledLink>       
         </NavColumn>
       </FooterGrid>
 
