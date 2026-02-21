@@ -136,16 +136,16 @@ const OrdersTable = styled.table`
   width: 100%;
   border-collapse: collapse;
   margin-top: 15px;
-  @media (max-width: 1000px) {
+  @media (max-width: 2000px) {
     display: block;
     thead { display: none; }
     tr {
       display: block;
-      border: 2px solid #cbd5e1;         /* plus épais */
-      border-radius: 16px;                /* plus arrondi */
-      box-shadow: 0 4px 8px -2px rgba(0,0,0,0.08); /* ombre légère */
-      margin-bottom: 20px;                /* plus d'espace */
-      padding: 16px;                       /* plus de padding interne */
+      border: 2px solid #cbd5e1;         
+      border-radius: 16px;               
+      box-shadow: 0 4px 8px -2px rgba(0,0,0,0.08); 
+      margin-bottom: 20px;                
+      padding: 16px;                      
       background: #ffffff;
     }
     td {
