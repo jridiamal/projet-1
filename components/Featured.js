@@ -69,7 +69,7 @@ const Title = styled.h1`
   font-size: 2.5rem;
   font-weight: 900;
   letter-spacing: -1px;
-  color: #0f172a;
+  color: #1e40af;
   margin: 0;
 
   span {
