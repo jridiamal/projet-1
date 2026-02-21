@@ -13,8 +13,7 @@ const Bg = styled.div`
   padding: 60px 20px;
   box-sizing: border-box;
   margin-top: 60px;
-  /* Gradient أكثر نعومة واحترافية */
-  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  background: linear-gradient(180deg, #7f7bd1 0%, #f5f0f0 100%);
 
   @media screen and (min-width: 768px) {
     min-height: 60vh;
@@ -45,15 +44,14 @@ const Column = styled.div`
   }
 `;
 
-// هوني الخدمة متاع إخفاء التصويرة
 const ImageColumn = styled(Column)`
-  display: none; /* مخفية في الموبايل */
+  display: none; 
 
   img {
     width: 100%;
     max-width: 450px;
     height: auto;
-    /* تحسين الظل */
+   
     filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.1));
     transition: transform 0.5s ease;
     

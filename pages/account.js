@@ -180,8 +180,6 @@ const TableHeader = styled.th`
 const TableCell = styled.td`
   padding: 12px; 
   border-bottom: 1px solid #f1f5f9;
-  display: block !important; /* Y-farsih iwalli star kemel */
-    width: 100% !important;
   @media (max-width: 800px) {
     &:last-child {
       border-bottom: none;
@@ -269,9 +267,7 @@ const ProductImage = styled.img`
 `;
 
 const ProductText = styled.div`
-flex: 1;
   p {
-
     margin: 0; 
     font-size: 13px;
     color: #374151;
