@@ -98,7 +98,7 @@ const ProfileSection = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
-  text-align: center;
+  text-align: center;        
   gap: 15px;
   @media (min-width: 640px) { flex-direction: row; text-align: left; }
 `;
@@ -131,7 +131,6 @@ const DropdownMenu = styled.div`
   z-index: 100;
   @media (min-width: 640px) { left: 0; transform: none; }
 `;
-
 const OrdersTable = styled.table`
   width: 100%;
   border-collapse: collapse;
@@ -149,6 +148,11 @@ const OrdersTable = styled.table`
     td {
       display: flex;
       flex-direction: column;
+      /* --- El islahat hna --- */
+      align-items: stretch; /* Ykhalli el content yitjabed */
+      width: 100%;          /* Yakhou el 3ordh kemel */
+      box-sizing: border-box; 
+      /* -------------------- */
       border: none;
       padding: 8px 0;
       font-size: 14px;
@@ -163,7 +167,6 @@ const OrdersTable = styled.table`
     }
   }
 `;
-
 const TableHeader = styled.th`
   text-align: left;
  

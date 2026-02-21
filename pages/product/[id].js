@@ -17,7 +17,7 @@ const accent = "#5542F6";
 const Page = styled.div`
  background-color: #f5f5f7;
   margin-top: 60px;
-padding: 20px 0 100px 0;
+padding: 20px ;
 `;
 
 const Grid = styled.div`
