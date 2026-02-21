@@ -69,14 +69,14 @@ const Title = styled.h1`
   font-size: 2.5rem;
   font-weight: 900;
   letter-spacing: -1px;
-  color: #1e40af;
+  color: #0f172a;
   margin: 0;
 
   span {
     display: block;
     margin-top: 5px;
     font-size: 1.5rem;
-    color: "#1e40af"; 
+    color: primary; 
     font-weight: 600;
   }
 
@@ -149,6 +149,7 @@ export default function Featured({ product }) {
             </ButtonsWrapper>
           </Column>
 
+          {/* استعملنا ImageColumn الجديد */}
           <ImageColumn>
             <img src="/45.png" alt="Librairie Frères Ben Marzouk" />
           </ImageColumn>
