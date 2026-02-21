@@ -109,7 +109,7 @@ const PrimaryButtonLink = styled(ButtonLink)`
   color: white;
   padding: 16px 32px;
   font-weight: 700;
-  border-radius: 50px; /* شكل rounded عصري */
+  border-radius: 50px; 
   text-decoration: none;
   display: inline-flex;
   align-items: center;
@@ -149,7 +149,6 @@ export default function Featured({ product }) {
             </ButtonsWrapper>
           </Column>
 
-          {/* استعملنا ImageColumn الجديد */}
           <ImageColumn>
             <img src="/45.png" alt="Librairie Frères Ben Marzouk" />
           </ImageColumn>
