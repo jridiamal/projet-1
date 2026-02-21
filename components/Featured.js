@@ -61,7 +61,7 @@ const ImageColumn = styled(Column)`
   }
 
   @media screen and (min-width: 768px) {
-    display: flex; /* تظهر كان في الـ PC */
+    display: flex; 
   }
 `;
 
@@ -76,7 +76,7 @@ const Title = styled.h1`
     display: block;
     margin-top: 5px;
     font-size: 1.5rem;
-    color: #3b82f6; /* لون أزرق جذاب للبراند */
+    color: primary; 
     font-weight: 600;
   }
 
