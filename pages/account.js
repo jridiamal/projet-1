@@ -10,7 +10,7 @@ import Link from "next/link";
 const Container = styled.div`
   min-height: calc(100vh - 80px);
   padding: 10px 5px;
-margin-top: 60px;
+  margin-top: 60px;
   background-color: #f9fafb;
   @media (min-width: 768px) { padding: 30px; }
 `;
@@ -131,6 +131,7 @@ const DropdownMenu = styled.div`
   z-index: 100;
   @media (min-width: 640px) { left: 0; transform: none; }
 `;
+
 const OrdersTable = styled.table`
   width: 100%;
   border-collapse: collapse;
@@ -140,19 +141,19 @@ const OrdersTable = styled.table`
     thead { display: none; }
     tr {
       display: block;
-      border: 1px solid #edf2f7;
-      border-radius: 10px;
-      margin-bottom: 15px;
-      padding: 12px;
+      border: 2px solid #cbd5e1;         /* plus épais */
+      border-radius: 16px;                /* plus arrondi */
+      box-shadow: 0 4px 8px -2px rgba(0,0,0,0.08); /* ombre légère */
+      margin-bottom: 20px;                /* plus d'espace */
+      padding: 16px;                       /* plus de padding interne */
+      background: #ffffff;
     }
     td {
       display: flex;
       flex-direction: column;
-      /* --- El islahat hna --- */
-      align-items: stretch; /* Ykhalli el content yitjabed */
-      width: 100%;          /* Yakhou el 3ordh kemel */
-      box-sizing: border-box; 
-      /* -------------------- */
+      align-items: stretch;
+      width: 100%;
+      box-sizing: border-box;
       border: none;
       padding: 8px 0;
       font-size: 14px;
@@ -167,9 +168,9 @@ const OrdersTable = styled.table`
     }
   }
 `;
+
 const TableHeader = styled.th`
   text-align: left;
- 
   padding: 12px;
   background: #f8fafc;
   color: #64748b;
@@ -255,7 +256,6 @@ const ProductItem = styled.div`
   display: flex; 
   align-items: center; 
   gap: 12px;
-  width: 100%;
 `;
 
 const ProductImage = styled.img`
@@ -968,13 +968,10 @@ export default function AccountPage() {
                                   />
                                   <ProductText>
                                     <p><b>{item.name || item.price_data?.product_data?.name || 'Produit'}</b></p>
-                                   
-<p>
-  Qté: {item.quantity} × {item.price?.toFixed(2) || 0} DT
-</p>
-                                 
+                                    <p>
+                                      Qté: {item.quantity} × {item.price?.toFixed(2) || 0} DT
+                                    </p>
                                   </ProductText>
-
                                 </ProductItem>
                               ))
                             ) : (
