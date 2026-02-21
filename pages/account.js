@@ -255,6 +255,7 @@ const ProductItem = styled.div`
   display: flex; 
   align-items: center; 
   gap: 12px;
+  width: 100%;
 `;
 
 const ProductImage = styled.img`
