@@ -11,8 +11,8 @@ const PageWrapper = styled.div`
   background-color: #fff;
   min-height: 100vh;
   margin-top: 60px;
-padding: 20px 0 ;
- width: 100%;
+  padding: 20px 0 ;
+  width: 200%;
 `;
 
 const TopBanner = styled.div`
@@ -35,6 +35,7 @@ const Breadcrumb = styled.div`
 const CategoryContainer = styled.div`
   display: flex;
   gap: 40px;
+  left: 0px;
   align-items: flex-start;
   @media (max-width: 768px) {
     flex-direction: column;
@@ -154,12 +155,9 @@ export default function CategoryPage({ category, subCategories, products, active
     <PageWrapper>
       <Header />
       
-      {/* Breadcrumb Section kima fel tsawra */}
       <TopBanner>
         <Center>
-          <Breadcrumb>
-         <Link href="/">Accueil</Link> / <Link href="/categories">Catégories</Link> / {category.name}         
-          </Breadcrumb>
+         
         </Center>
       </TopBanner>
 
