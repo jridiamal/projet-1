@@ -5,7 +5,6 @@ import Header from '@/components/Header';
 import Center from '@/components/Center';
 import ProductBox from '@/components/ProductBox';
 import styled from 'styled-components';
-import Footer from '@/components/Footer';
 
 const PageWrapper = styled.div`
   background-color: #fff;
@@ -35,7 +34,7 @@ const Breadcrumb = styled.div`
 const CategoryContainer = styled.div`
   display: flex;
   gap: 40px;
-  left: 0px;
+  width: 100%;
   align-items: flex-start;
   @media (max-width: 768px) {
     flex-direction: column;
@@ -212,7 +211,6 @@ export default function CategoryPage({ category, subCategories, products, active
           </MainContent>
         </CategoryContainer>
       </Center>
-      <Footer/>
     </PageWrapper>
   );
 }
