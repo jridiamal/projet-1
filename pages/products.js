@@ -6,8 +6,10 @@ import Center from "@/components/Center";
 import ProductsGrid from "@/components/ProductsGrid";
 import Title from "@/components/Title";
 import { useState } from "react";
+import { mongooseConnect } from "@/lib/mongoose";
+import { Product } from "@/models/Product";
 
-// Styled Components mriglin
+// --- Styled Components ---
 const PageContent = styled.div`
   background-color: #f8f9fa;
   margin-top: 50px;
@@ -47,7 +49,7 @@ const SearchBox = styled.div`
 const SearchInput = styled.input`
   width: 100%;
   padding: 14px 20px 14px 45px;
-  border-radius: 12px; // Style akther modern
+  border-radius: 12px;
   border: 1px solid #e0e0e0;
   font-size: 0.95rem;
   outline: none;
@@ -83,15 +85,17 @@ const NoResults = styled.div`
 `;
 
 const StyledTitle = styled(Title)`
-  margin-bottom: 0; // Nahina el margin bech ymchi m3a el flexbox
+  margin-bottom: 0;
 `;
 
-export default function ProductsPage({ products }) {
+// --- Main Component ---
+export default function ProductsPage({ products = [] }) {
   const [phrase, setPhrase] = useState("");
 
-  const filteredProducts = products.filter((p) =>
-    p.title.toLowerCase().includes(phrase.toLowerCase())
-  );
+  // Protection contre l'erreur "filter of undefined" pendant le build
+  const filteredProducts = Array.isArray(products) 
+    ? products.filter((p) => p.title.toLowerCase().includes(phrase.toLowerCase()))
+    : [];
 
   return (
     <>
@@ -102,7 +106,6 @@ export default function ProductsPage({ products }) {
             <StyledTitle>Tous les produits</StyledTitle>
             
             <SearchBox>
-              {/* Icon Search SVG */}
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
               </svg>
@@ -119,12 +122,32 @@ export default function ProductsPage({ products }) {
           ) : (
             <NoResults>
               <span>🔍</span>
-              <h3>Aucun résultat trouvé</h3>
-              <p>Désolé, nous n'avons rien trouvé pour "{phrase}".</p>
+              <h3>{phrase ? "Aucun résultat trouvé" : "Pas de produits"}</h3>
+              {phrase && <p>Désolé, nous n'avons rien trouvé pour "{phrase}".</p>}
             </NoResults>
           )}
         </Center>
       </PageContent>
     </>
   );
+}
+
+// --- Server Side Data Fetching ---
+export async function getServerSideProps() {
+  try {
+    await mongooseConnect();
+    const products = await Product.find({}, null, { sort: { _id: -1 } });
+    return {
+      props: {
+        products: JSON.parse(JSON.stringify(products)) || [],
+      },
+    };
+  } catch (error) {
+    console.error("Database error:", error);
+    return {
+      props: {
+        products: [],
+      },
+    };
+  }
 }

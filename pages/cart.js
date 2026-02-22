@@ -25,7 +25,8 @@ margin-top: 80px;
   @media(min-width: 768px){
     grid-template-columns: 1.5fr 0.8fr;
     gap: 30px;
-    margin-top: 60px;
+    margin-top: 60px; 
+    padding: 20px 0 100px;
   }
 `;
 
