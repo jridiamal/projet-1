@@ -18,7 +18,7 @@ const secondary = "#222";
 const Page = styled.div`
   background-color: #fafafb;
   margin-top: 70px;
-  padding: 40px 0;
+  padding: 20px 0 100px;
   min-height: 100vh;
 `;
 
