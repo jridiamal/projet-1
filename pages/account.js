@@ -1021,7 +1021,7 @@ export default function AccountPage() {
                               color: '#6b21a8',
                               fontWeight: '600'       
                             }}>
-                              ✅ Récupérée
+                              ✅ confirmée
                             </span>
                           )}
                         </TableCell>
