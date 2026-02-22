@@ -27,7 +27,6 @@ export default async function handler(req, res) {
       paymentMethod = "Paiement à la livraison"
     } = req.body;
 
-    // Validation des données
     if (!name || !email || !phone || !streetAddress) {
       return res.status(400).json({ 
         success: false, 
@@ -133,7 +132,6 @@ export default async function handler(req, res) {
       });
     } catch (e) { console.error("Email Admin Error:", e); }
 
-    // (Notification lel employees approved...)
     try {
       const client = await clientPromise;
       const db = client.db("company_db");

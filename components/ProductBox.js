@@ -259,7 +259,6 @@ export default function ProductBox({ _id, title, price, images = [], properties,
       }
       
       window.dispatchEvent(new CustomEvent('wishlist-updated'));
-      toast.success(nextValue ? "Ajouté aux favoris" : "Retiré des favoris");
       
     } catch (error) {
       setIsWished(!nextValue);
@@ -298,7 +297,6 @@ export default function ProductBox({ _id, title, price, images = [], properties,
       image: currentImage,
     });
     
-    toast.success("Produit ajouté au panier");
   }
 
   // --- Génération des badges de propriétés (en excluant colorVariants) ---

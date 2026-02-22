@@ -394,7 +394,7 @@ export default function CartPage() {
         setOrderNumber(response.data.orderId);
         clearCartAll();
         setToast({
-          message: `Commande confirmée ! Numéro: ${response.data.orderId}`,
+          message: `Commande confirmée !`,
           type: "success"
         });
         
@@ -445,14 +445,14 @@ export default function CartPage() {
                 </svg>
                 <h3>Commande Confirmée !</h3>
                 <p>Votre commande a été passée avec succès.</p>
-                <p>Nous vous contacterons bientôt pour la livraison.</p>
-                <p>Un email de confirmation a été envoyé à {email}</p>
-                <Button 
+  <p className="text-blue-800 font-medium mb-2">
+    📧 Suivez votre boîte email pour voir les mises à jour de votre commande et savoir où elle en est en temps réel.
+   </p>                <Button 
                   onClick={() => {
                     setOrderSuccess(false);
                     setOrderNumber("");
                   }}
-                  style={{marginTop: '20px', backgroundColor: ACCENT_COLOR}}
+                  style={{marginTop: '20px', backgroundColor:"#1e40af" }}
                 >
                   Retourner au shopping
                 </Button>
