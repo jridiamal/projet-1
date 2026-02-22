@@ -7,12 +7,11 @@ import ProductBox from '@/components/ProductBox';
 import styled from 'styled-components';
 import Footer from '@/components/Footer';
 
-// --- Styles ---
 const PageWrapper = styled.div`
   background-color: #fff;
   min-height: 100vh;
   margin-top: 60px;
-padding: 20px 0 100px 0;
+padding: 20px 0 ;
  width: 100%;
 `;
 
