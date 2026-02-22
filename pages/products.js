@@ -9,138 +9,90 @@ import { useState } from "react";
 import { mongooseConnect } from "@/lib/mongoose";
 import { Product } from "@/models/Product";
 
-// --- Styled Components Premium ---
+// --- Styled Components ---
 const PageContent = styled.div`
-  background: linear-gradient(to bottom, #ffffff, #f0f2f5);
-  margin-top: 60px;
-  padding: 50px 0 100px 0;
+  background-color: #f8f9fa;
+  margin-top: 50px;
+  padding: 40px 0 100px 0;
   min-height: 100vh;
 `;
 
 const TopSection = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 30px;
-  margin-bottom: 50px;
+  gap: 20px;
+  margin-bottom: 40px;
   
   @media screen and (min-width: 768px) {
     flex-direction: row;
     justify-content: space-between;
-    align-items: flex-end;
+    align-items: center;
   }
-`;
-
-const SearchContainer = styled.div`
-  width: 100%;
-  max-width: 450px;
-`;
-
-const SearchLabel = styled.label`
-  display: block;
-  font-[600] text-gray-400 text-[11px] uppercase tracking-[0.15em] mb-2 ml-1;
-  font-size: 11px;
-  color: #888;
-  font-weight: bold;
-  letter-spacing: 1px;
 `;
 
 const SearchBox = styled.div`
   position: relative;
-  transition: transform 0.3s ease;
+  width: 100%;
+  max-width: 400px;
   
-  &:focus-within {
-    transform: translateY(-2px);
-  }
-
   svg {
     position: absolute;
-    left: 18px;
+    left: 15px;
     top: 50%;
     transform: translateY(-50%);
-    color: #3b82f6; // Blue color for icon
-    width: 20px;
-    height: 20px;
-    z-index: 10;
+    color: #aaa;
+    width: 18px;
+    height: 18px;
   }
 `;
 
 const SearchInput = styled.input`
   width: 100%;
-  padding: 16px 20px 16px 52px;
-  border-radius: 16px;
-  border: 1px solid rgba(0,0,0,0.05);
-  font-size: 1rem;
+  padding: 14px 20px 14px 45px;
+  border-radius: 12px;
+  border: 1px solid #e0e0e0;
+  font-size: 0.95rem;
   outline: none;
-  background: white;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
-  transition: all 0.3s ease;
+  background-color: #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+  transition: all 0.25s ease;
   
-  &::placeholder {
-    color: #a0aec0;
-  }
-
   &:focus {
-    border-color: #3b82f6;
-    box-shadow: 0 20px 25px -5px rgba(59, 130, 246, 0.1), 0 10px 10px -5px rgba(59, 130, 246, 0.04);
+    border-color: #222;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
   }
 `;
 
 const NoResults = styled.div`
   text-align: center;
-  padding: 100px 20px;
-  background: rgba(255, 255, 255, 0.6);
-  backdrop-filter: blur(10px);
-  border-radius: 30px;
-  border: 1px solid #fff;
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.03);
-  margin-top: 20px;
+  padding: 80px 20px;
+  background: #fff;
+  border-radius: 20px;
+  border: 2px dashed #eee;
+  color: #666;
   
-  .icon-circle {
-    width: 80px;
-    height: 80px;
-    background: #f1f5f9;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 20px;
-    font-size: 32px;
+  span {
+    display: block;
+    font-size: 3rem;
+    margin-bottom: 10px;
   }
-
+  
   h3 {
-    font-size: 1.5rem;
-    color: #1a202c;
-    font-weight: 800;
-  }
-
-  p {
-    color: #718096;
-    max-width: 300px;
-    margin: 10px auto;
+    font-size: 1.2rem;
+    color: #333;
+    margin-bottom: 5px;
   }
 `;
 
 const StyledTitle = styled(Title)`
-  font-size: 2.5rem;
-  font-weight: 900;
-  margin: 0;
-  color: #1a202c;
-  
-  &::after {
-    content: '';
-    display: block;
-    width: 40px;
-    height: 4px;
-    background: #3b82f6;
-    margin-top: 8px;
-    border-radius: 2px;
-  }
+  margin-bottom: 0;
 `;
 
-// --- Component Logic ---
+// --- Main Component ---
 export default function ProductsPage({ products = [] }) {
   const [phrase, setPhrase] = useState("");
 
+  // Protection contre l'erreur "filter of undefined" pendant le build
   const filteredProducts = Array.isArray(products) 
     ? products.filter((p) => p.title.toLowerCase().includes(phrase.toLowerCase()))
     : [];
@@ -151,32 +103,27 @@ export default function ProductsPage({ products = [] }) {
       <PageContent>
         <Center>
           <TopSection>
-            <div>
-              <StyledTitle>Explorez tout</StyledTitle>
-            </div>
+            <StyledTitle>Tous les produits</StyledTitle>
             
-            <SearchContainer>
-              <SearchLabel>Ma collection</SearchLabel>
-              <SearchBox>
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
-                </svg>
-                <SearchInput
-                  value={phrase}
-                  onChange={(ev) => setPhrase(ev.target.value)}
-                  placeholder="Trouver un article..."
-                />
-              </SearchBox>
-            </SearchContainer>
+            <SearchBox>
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+              </svg>
+              <SearchInput
+                value={phrase}
+                onChange={(ev) => setPhrase(ev.target.value)}
+                placeholder="Rechercher un produit..."
+              />
+            </SearchBox>
           </TopSection>
 
           {filteredProducts.length > 0 ? (
             <ProductsGrid products={filteredProducts} />
           ) : (
             <NoResults>
-              <div className="icon-circle">🔍</div>
-              <h3>Aucune trouvaille</h3>
-              <p>Nous n'avons pas pu trouver de résultats pour <strong>"{phrase}"</strong>.</p>
+              <span>🔍</span>
+              <h3>{phrase ? "Aucun résultat trouvé" : "Pas de produits"}</h3>
+              {phrase && <p>Désolé, nous n'avons rien trouvé pour "{phrase}".</p>}
             </NoResults>
           )}
         </Center>
@@ -185,6 +132,7 @@ export default function ProductsPage({ products = [] }) {
   );
 }
 
+// --- Server Side Data Fetching ---
 export async function getServerSideProps() {
   try {
     await mongooseConnect();
@@ -194,7 +142,12 @@ export async function getServerSideProps() {
         products: JSON.parse(JSON.stringify(products)) || [],
       },
     };
-  } catch (e) {
-    return { props: { products: [] } };
+  } catch (error) {
+    console.error("Database error:", error);
+    return {
+      props: {
+        products: [],
+      },
+    };
   }
 }
