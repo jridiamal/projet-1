@@ -360,7 +360,7 @@ export default function CartPage() {
       return setToast({message: "Veuillez entrer un nom valide.", type: "error"});
     }
     
-    if(!phone || !/^(2|4|5|9)\d{7}$/.test(phone)) {
+    if(!phone || !/^(2|4|5|9|7)\d{7}$/.test(phone)) {
       return setToast({message: "Numéro de téléphone invalide.", type: "error"});
     }
     
@@ -454,7 +454,7 @@ export default function CartPage() {
                   }}
                   style={{marginTop: '20px', backgroundColor:"#1e40af" }}
                 >
-                  Retourner au shopping
+                  Retourner au shopping 
                 </Button>
               </SuccessMessage>
             </Box>
