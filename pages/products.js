@@ -9,10 +9,9 @@ import { useState } from "react";
 import { mongooseConnect } from "@/lib/mongoose";
 import { Product } from "@/models/Product";
 
-// --- Styled Components ---
 const PageContent = styled.div`
   background-color: #f8f9fa;
-  margin-top: 50px;
+  margin-top: 60px;
   padding: 40px 0 100px 0;
   min-height: 100vh;
 `;
@@ -92,7 +91,6 @@ const StyledTitle = styled(Title)`
 export default function ProductsPage({ products = [] }) {
   const [phrase, setPhrase] = useState("");
 
-  // Protection contre l'erreur "filter of undefined" pendant le build
   const filteredProducts = Array.isArray(products) 
     ? products.filter((p) => p.title.toLowerCase().includes(phrase.toLowerCase()))
     : [];

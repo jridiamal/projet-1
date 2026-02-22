@@ -7,11 +7,10 @@ import Link from "next/link";
 import ProductBox from "@/components/ProductBox";
 import { useState } from "react";
 
-// --- Styled Components ---
 const PageWrapper = styled.div`
   background-color: #f8f9fa;
   min-height: 100vh;
-  margin-top: 50px;
+  margin-top: 60px;
   padding: 40px 0 100px 0;
 `;
 
