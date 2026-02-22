@@ -1007,6 +1007,15 @@ export default function AccountPage() {
                             >
                               À récupérer
                             </button>
+                          )
+                          : order.status === "Confirmée" ? (
+                            <span style={{ 
+                              fontSize: '12px', 
+                              color: '#6b7280',
+                              fontWeight: '600'
+                            }}>
+                              Confirmée
+                            </span>
                           ) : order.status === "Annulée" ? (
                             <span style={{ 
                               fontSize: '12px', 
@@ -1021,7 +1030,7 @@ export default function AccountPage() {
                               color: '#6b21a8',
                               fontWeight: '600'       
                             }}>
-                              ✅ confirmée
+                              ✅ Récupérée
                             </span>
                           )}
                         </TableCell>
