@@ -478,7 +478,6 @@ export default function CartPage() {
                         <tr>
                           <th>Produit</th>
                           <th>Quantité</th>
-                          <th>Total</th>
                         </tr>
                       </thead>
                       <tbody>
