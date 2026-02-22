@@ -304,7 +304,7 @@ export default function ProductPage({ product, recommended }) {
             </Badge>
             <Title>{product.title}</Title>
             <PriceTag>
-              {product.price.toFixed(2)} DT <span>TTC</span>
+              {product.price.toFixed(2)} DT <span>(HT)</span>
             </PriceTag>
             
             <p style={{ color: '#666', lineHeight: '1.6', fontSize: '1rem' }}>

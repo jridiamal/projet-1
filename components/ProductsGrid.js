@@ -3,7 +3,6 @@ import ProductBox from "./ProductBox";
 
 const Grid = styled.div`
   display: grid;
-  /* 2 colonnes sur mobile, 3 sur tablette, 4 sur desktop */
   grid-template-columns: 1fr 1fr; 
   gap: 15px;
 

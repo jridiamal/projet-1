@@ -1,14 +1,12 @@
 import styled from "styled-components";
-
 const FooterContainer = styled.footer`
   background: linear-gradient(180deg, #7f7bd1 0%, #f5f0f0 100%);
-  margin-top: -5px; /* Cela va faire remonter le footer pour couvrir le vide */
+  margin-top: -5px; 
   width: 100%;
   padding: 60px 20px 40px;
   font-family: 'Inter', sans-serif;
   border-top: 1px solid rgba(15, 23, 42, 0.05);
   flex-shrink: 0; 
-
   @media screen and (min-width: 768px) {
     padding: 80px 40px 40px;
   }
@@ -110,8 +108,7 @@ export default function Footer() {
         <BrandColumn>
           <h2>Société F.B.M</h2>
           <p>
-excellence au service de votre savoir. Découvrez notre large sélection de fournitures scolaires, livres, et accessoires de bureau soigneusement sélectionnés.          </p>
-         
+         excellence au service de votre savoir. Découvrez notre large sélection de fournitures scolaires, livres, et accessoires de bureau soigneusement sélectionnés.          </p>  
         </BrandColumn>
 
         <NavColumn>

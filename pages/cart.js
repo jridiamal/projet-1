@@ -1,26 +1,27 @@
 'use client';
 
-import React, { useState, useEffect, useContext } from "react";
-import { useSession } from "next-auth/react";
-import { useRouter } from "next/router";
-import Header from "@/components/Header";
-import Center from "@/components/Center";
-import styled, { keyframes } from "styled-components";
-import Input from "@/components/Input";
-import Button from "@/components/Button";
-import { CartContext } from "@/components/CartContext";
-import axios from "axios";
+import React, { useState, useEffect, useContext } from "react" ;
+import { useSession } from "next-auth/react" ;
+import { useRouter } from "next/router" ;
+import Header from "@/components/Header" ;
+import Center from "@/components/Center" ;
+import styled, { keyframes } from "styled-components" ;
+import Input from "@/components/Input" ;
+import Button from "@/components/Button" ;
+import { CartContext } from "@/components/CartContext" ;
+import axios from "axios" ;
 
-const ACCENT_COLOR = "#2563eb"; 
-const TEXT_DARK = "#0f172a";
-const TEXT_MUTED = "#64748b";
+
+const ACCENT_COLOR= "#2563eb"; 
+const TEXT_DARK= "#0f172a";
+const TEXT_MUTED= "#64748b";
 
 const ColumnsWrapper = styled.div`
   display: grid;
   grid-template-columns: 1fr;
   gap: 20px;
   margin: 20px 0;
-margin-top: 80px;
+  margin-top: 80px;
       backgroundColor : "bg-gray-50"
   @media(min-width: 768px){
     grid-template-columns: 1.5fr 0.8fr;

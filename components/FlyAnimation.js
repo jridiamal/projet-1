@@ -3,6 +3,8 @@ import React, { useContext } from "react";
 import styled, { keyframes, css } from "styled-components";
 import { AnimationContext } from "./AnimationContext";
 
+
+
 const flyToCart = (endX, endY) => keyframes`
   0% {
     transform: translate(0, 0) scale(1);
@@ -17,7 +19,6 @@ const flyToCart = (endX, endY) => keyframes`
     opacity: 0;
   }
 `;
-
 const AnimatedImage = styled.img`
   position: fixed;
   top: ${(props) => props.$startY}px;

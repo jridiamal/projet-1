@@ -153,7 +153,6 @@ const Title = styled(Link)`
   &:hover { color: #007bff; }
 `;
 
-// --- Nouveau : Affichage des propriétés sous forme de badges ---
 const PropertiesContainer = styled.div`
   display: flex;
   flex-wrap: wrap;
@@ -194,7 +193,6 @@ export default function ProductBox({ _id, title, price, images = [], properties,
   const [hovered, setHovered] = useState(false);
   const [isWished, setIsWished] = useState(wished);
 
-  // Synchronisation avec la wishlist au chargement
   useEffect(() => {
     if (status === "authenticated") {
       fetch('/api/wishlist')
@@ -221,7 +219,6 @@ export default function ProductBox({ _id, title, price, images = [], properties,
     (!selectedColor || !isCurrentVariantOutOfStock) &&
     (!currentVariant || !currentVariant.outOfStock);
 
-  // Rotation des images au survol (si pas de variantes sélectionnées)
   useEffect(() => {
     let interval;
     if (hovered && !selectedColor && !currentVariant && images.length > 1) {
@@ -299,11 +296,9 @@ export default function ProductBox({ _id, title, price, images = [], properties,
     
   }
 
-  // --- Génération des badges de propriétés (en excluant colorVariants) ---
   const renderPropertyBadges = () => {
     if (!properties || typeof properties !== 'object') return null;
     
-    // On filtre les clés à ne pas afficher
     const excludedKeys = ['colorVariants'];
     const entries = Object.entries(properties).filter(([key]) => !excludedKeys.includes(key));
     
@@ -384,7 +379,6 @@ export default function ProductBox({ _id, title, price, images = [], properties,
         )}
         <Title href={`/product/${_id}`}>{title}</Title>
         
-        {/* Affichage des propriétés (badges) */}
         {renderPropertyBadges()}
 
         <Price>{price} DT <span>(HT)</span></Price>
