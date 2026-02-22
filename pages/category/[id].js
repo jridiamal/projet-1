@@ -4,72 +4,52 @@ import { useState } from 'react';
 import Header from '@/components/Header';
 import Center from '@/components/Center';
 import ProductBox from '@/components/ProductBox';
-import styled, { keyframes } from 'styled-components';
+import styled from 'styled-components';
 
-const fadeIn = keyframes`
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
-`;
-
+// --- Styles ---
 const PageWrapper = styled.div`
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  background-color: #fff;
   min-height: 100vh;
-  margin-top: 70px;
-  padding: 20px 0 100px 0;
-  width: 100%;
-  animation: ${fadeIn} 0.6s ease-out;
+  margin-top: 60px;
+padding: 20px 0 100px 0;
+ width: 100%;
 `;
 
 const TopBanner = styled.div`
-  padding: 30px 0 20px;
-  margin-bottom: 30px;
-  background: rgba(255,255,255,0.7);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+  padding: 20px 0;
+  margin-bottom: 40px;
 `;
 
 const Breadcrumb = styled.div`
-  font-size: 1rem;
-  color: #5542F6;
+  font-size: 0.9rem;
+    color:  '#5542F6';
   text-align: center;
   a {
     text-decoration: none;
-    color: #5542F6;
-    transition: color 0.3s ease;
+    color:  '#5542F6';
     &:hover { color: #000; }
   }
-  span { margin: 0 8px; }
 `;
+ 
 
 const CategoryContainer = styled.div`
   display: flex;
-  gap: 50px;
+  gap: 40px;
   align-items: flex-start;
   @media (max-width: 768px) {
     flex-direction: column;
-    gap: 30px;
   }
 `;
 
 const Sidebar = styled.aside`
-  flex: 0 0 240px;
-  background: rgba(255,255,255,0.6);
-  backdrop-filter: blur(8px);
-  padding: 20px;
-  border-radius: 20px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+  flex: 0 0 220px;
   h2 {
-    font-size: 1.3rem;
+    font-size: 1.1rem;
     text-transform: uppercase;
-    border-bottom: 2px solid #5542F6;
-    padding-bottom: 15px;
-    margin-bottom: 20px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    color: #222;
-  }
-  @media (max-width: 768px) {
-    width: 100%;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 10px;
+    margin-bottom: 15px;
+    font-weight: 600;
   }
 `;
 
@@ -80,60 +60,35 @@ const SubCategoryList = styled.ul`
 `;
 
 const SubCategoryItem = styled.li`
-  margin-bottom: 15px;
+  margin-bottom: 12px;
   a {
     text-decoration: none;
     color: ${props => props.active ? '#000' : '#555'};
     font-weight: ${props => props.active ? '700' : '400'};
-    font-size: 1rem;
-    transition: all 0.3s ease;
-    display: inline-block;
-    padding: 5px 0;
-    position: relative;
-    &:after {
-      content: '';
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: ${props => props.active ? '100%' : '0'};
-      height: 2px;
-      background: #5542F6;
-      transition: width 0.3s ease;
-    }
-    &:hover {
-      color: #5542F6;
-      &:after { width: 100%; }
-    }
+    font-size: 0.95rem;
+    transition: 0.2s;
+    &:hover { color:  '#5542F6' }
   }
 `;
 
 const MainContent = styled.main`
   flex: 1;
-  animation: ${fadeIn} 0.8s ease-out;
 `;
 
 const ContentHeader = styled.div`
-  margin-bottom: 30px;
+  margin-bottom: 25px;
   h1 {
-    font-size: 2.2rem;
+    font-size: 1.6rem;
     text-transform: uppercase;
-    letter-spacing: 2px;
+    letter-spacing: 1px;
     margin-bottom: 15px;
-    font-weight: 800;
-    background: linear-gradient(135deg, #5542F6, #b341f6);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
   }
   p {
-    color: #444;
-    line-height: 1.7;
-    font-size: 1rem;
+    color: #666;
+    line-height: 1.6;
+    font-size: 0.95rem;
     max-width: 900px;
-    background: rgba(255,255,255,0.5);
-    padding: 15px 20px;
-    border-radius: 10px;
-    backdrop-filter: blur(5px);
-    strong { color: #5542F6; }
+    strong { color: #000; }
   }
 `;
 
@@ -141,48 +96,39 @@ const FilterBar = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: white;
-  padding: 15px 25px;
-  border-radius: 50px;
-  box-shadow: 0 5px 20px rgba(0,0,0,0.03);
-  margin-bottom: 40px;
-  transition: box-shadow 0.3s ease;
-  &:hover { box-shadow: 0 10px 30px rgba(85,66,246,0.1); }
+  border-top: 1px solid #eee;
+  border-bottom: 1px solid #eee;
+  padding: 12px 0;
+  margin-bottom: 30px;
 `;
 
 const ViewIcons = styled.div`
   display: flex;
-  gap: 20px;
+  gap: 15px;
   button {
     background: none;
     border: none;
     cursor: pointer;
-    font-size: 1.5rem;
+    font-size: 1.3rem;
     color: #ccc;
     display: flex;
     align-items: center;
-    transition: all 0.3s ease;
-    &.active { color: #5542F6; transform: scale(1.2); }
-    &:hover:not(.active) { color: #999; }
+    &.active { color: #333; }
   }
 `;
 
 const SortWrapper = styled.div`
   display: flex;
   align-items: center;
-  gap: 15px;
-  span { font-size: 0.95rem; color: #666; font-weight: 500; }
+  gap: 10px;
+  span { font-size: 0.9rem; color: #666; }
   select {
-    padding: 8px 20px;
-    border: 2px solid #eee;
-    border-radius: 30px;
+    padding: 6px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
     outline: none;
-    background: white;
+    background: #fff;
     cursor: pointer;
-    font-size: 0.95rem;
-    transition: all 0.3s ease;
-    &:hover { border-color: #5542F6; }
-    &:focus { border-color: #5542F6; box-shadow: 0 0 0 3px rgba(85,66,246,0.1); }
   }
 `;
 
@@ -190,8 +136,7 @@ const ProductsGrid = styled.div`
   display: grid;
   align-items: stretch;
   grid-template-columns: repeat(4, 1fr);
-  gap: 30px;
-  animation: ${fadeIn} 0.6s ease-out;
+  gap: 25px;
   @media (max-width: 1100px) { grid-template-columns: repeat(3, 1fr); }
   @media (max-width: 850px) { grid-template-columns: repeat(2, 1fr); }
   @media (max-width: 500px) { grid-template-columns: 1fr; }
@@ -209,10 +154,11 @@ export default function CategoryPage({ category, subCategories, products, active
     <PageWrapper>
       <Header />
       
+      {/* Breadcrumb Section kima fel tsawra */}
       <TopBanner>
         <Center>
           <Breadcrumb>
-            <Link href="/">Accueil</Link> <span>/</span> <Link href="/categories">Catégories</Link> <span>/</span> {category.name}
+         <Link href="/">Accueil</Link> / <Link href="/categories">Catégories</Link> / {category.name}         
           </Breadcrumb>
         </Center>
       </TopBanner>
@@ -225,7 +171,7 @@ export default function CategoryPage({ category, subCategories, products, active
               {subCategories.map((sub) => (
                 <SubCategoryItem key={sub._id} active={activeSubId === sub._id}>
                   <Link href={`/category/${category._id}?sub=${sub._id}`}>
-                    {sub.name} {counts[sub._id] ? `(${counts[sub._id]})` : ''}
+                    {sub.name}
                   </Link>
                 </SubCategoryItem>
               ))}
@@ -236,8 +182,8 @@ export default function CategoryPage({ category, subCategories, products, active
             <ContentHeader>
               <h1>{category.name}</h1>
               <p>
-                {category.description ? category.description : "Bienvenue dans notre boutique. Découvrez une sélection unique de produits soigneusement choisis pour vous."}
-              </p>
+    {category.description ? category.description : "Bienvenue dans notre boutique."}
+  </p>
             </ContentHeader>
 
             <FilterBar>
@@ -263,9 +209,7 @@ export default function CategoryPage({ category, subCategories, products, active
                 ))}
               </ProductsGrid>
             ) : (
-              <p style={{textAlign:'center', padding:'60px', fontSize:'1.2rem', color:'#888', background:'rgba(255,255,255,0.5)', borderRadius:'20px', backdropFilter:'blur(5px)'}}>
-                Aucun produit trouvé dans cette catégorie.
-              </p>
+              <p style={{textAlign:'center', padding:'50px'}}>Aucun produit trouvé dans cette catégorie.</p>
             )}
           </MainContent>
         </CategoryContainer>
