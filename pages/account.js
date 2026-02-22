@@ -9,7 +9,7 @@ import Link from "next/link";
 
 const Container = styled.div`
   min-height: calc(100vh - 80px);
-  padding: 10px 0 100px 0;
+padding: 10px 15px 100px 15px;
   margin-top: 60px;
   background-color: #f9fafb;
   @media (min-width: 768px) { padding: 40px; }
@@ -135,37 +135,40 @@ const DropdownMenu = styled.div`
 const OrdersTable = styled.table`
   width: 100%;
   border-collapse: collapse;
-  margin-top: 15px;
-  @media (max-width: 1000px) {
+  margin-top: 15px;@media (max-width: 768px) {
+  display: block;
+
+  thead { 
+    display: none; 
+  }
+
+  tbody {
     display: block;
-    thead { display: none; }
-    tr {
-      display: block;
-      border: 2px solid #cbd5e1;         
-      border-radius: 16px;               
-      box-shadow: 0 4px 8px -2px rgba(0,0,0,0.08); 
-      margin-bottom: 20px;                
-      padding: 16px;                      
-      background: #ffffff;
-    }
-    td {
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      width: 100%;
-      box-sizing: border-box;
-      border: none;
-      padding: 8px 0;
-      font-size: 14px;
-      &:not(:last-child) { border-bottom: 1px solid #f7fafc; }
-      &:before {
-        content: attr(data-label);
-        font-weight: 700;
-        color: #64748b;
-        font-size: 12px;
-        margin-bottom: 4px;
-      }
-    }
+    width: 100%;
+  }
+
+  tr {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    border: 2px solid #cbd5e1;
+    border-radius: 16px;
+    box-shadow: 0 4px 8px -2px rgba(0,0,0,0.08);
+    margin-bottom: 20px;
+    padding: 16px;
+    background: #ffffff;
+  }
+
+  td {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    box-sizing: border-box;
+    border: none;
+    padding: 8px 0;
+  }
+}
+  
   }
 `;
 
