@@ -12,7 +12,7 @@ const Container = styled.div`
   padding: 10px 5px;
   margin-top: 60px;
   background-color: #f9fafb;
-  @media (min-width: 768px) { padding: 30px; }
+  @media (min-width: 768px) { padding: 40px; }
 `;
 
 const Card = styled.div`
