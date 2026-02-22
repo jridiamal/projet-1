@@ -17,7 +17,7 @@ const accent = "#5542F6";
 const Page = styled.div`
  background-color: #f5f5f7;
   margin-top: 60px;
-padding: 20px ;
+padding: 20px 0 ;
 `;
 
 const Grid = styled.div`
@@ -366,7 +366,7 @@ export default function ProductPage({ product, recommended }) {
             >
               {isProductOutOfStock ? "Produit épuisé" : 
                isRupture ? "Couleur épuisée" : 
-               `Ajouter au panier (${qty})`}
+               `Ajouter au panier`}
             </AddBtn>
 
             {isProductOutOfStock && (

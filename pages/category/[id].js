@@ -5,6 +5,7 @@ import Header from '@/components/Header';
 import Center from '@/components/Center';
 import ProductBox from '@/components/ProductBox';
 import styled from 'styled-components';
+import Footer from '@/components/Footer';
 
 // --- Styles ---
 const PageWrapper = styled.div`
@@ -214,6 +215,7 @@ export default function CategoryPage({ category, subCategories, products, active
           </MainContent>
         </CategoryContainer>
       </Center>
+      <Footer/>
     </PageWrapper>
   );
 }
