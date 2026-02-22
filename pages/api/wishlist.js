@@ -1,3 +1,9 @@
+import { mongooseConnect } from "@/lib/mongoose";
+import { getServerSession } from "next-auth";
+import { authOptions } from "./auth/[...nextauth]";
+import WishedProduct from "@/models/WishedProduct";
+import  Product  from "@/models/Product";
+
 export default async function handle(req, res) {
   await mongooseConnect();
   const session = await getServerSession(req, res, authOptions);
@@ -8,16 +14,15 @@ export default async function handle(req, res) {
 
   const { user } = session;
 
-  // ================= GET =================
+  // GET : Récupérer tous les produits favoris de l'utilisateur
   if (req.method === "GET") {
     const wishedProducts = await WishedProduct.find({
       userEmail: user.email,
-    }).populate("product");
-
-    return res.json(wishedProducts);
+    }).populate("product"); // Remplit les détails du produit
+    res.json(wishedProducts);
   }
 
-  // ================= POST (Toggle) =================
+  // POST : Ajouter ou Supprimer un favori (Toggle)
   if (req.method === "POST") {
     const { productId } = req.body;
 
@@ -26,19 +31,19 @@ export default async function handle(req, res) {
       product: productId,
     });
 
+    
     if (existingWish) {
       await WishedProduct.findByIdAndDelete(existingWish._id);
-      return res.json({ message: "Retiré des favoris", status: "removed" });
+      res.json({ message: "Retiré des favoris", status: "removed" });
     } else {
       await WishedProduct.create({
         userEmail: user.email,
         product: productId,
       });
-      return res.json({ message: "Ajouté aux favoris", status: "added" });
+      res.json({ message: "Ajouté aux favoris", status: "added" });
     }
   }
-
-  // ================= DELETE =================
+    // ================= DELETE =================
   if (req.method === "DELETE") {
     const { productId } = req.query;
 
@@ -58,3 +63,4 @@ export default async function handle(req, res) {
 
   return res.status(405).json({ message: "Method not allowed" });
 }
+  
