@@ -1008,10 +1008,18 @@ export default function AccountPage() {
                               À récupérer
                             </button>
                           )
+                          : order.status === "En cours" ? (
+                            <span style={{ 
+                              fontSize: '12px', 
+                              color: '#fef9c3',
+                              fontWeight: '600'
+                            }}>
+                              En cours
+                            </span>)
                           : order.status === "Confirmée" ? (
                             <span style={{ 
                               fontSize: '12px', 
-                              color: '#6b7280',
+                              color: '#1e40af"',
                               fontWeight: '600'
                             }}>
                               Confirmée
