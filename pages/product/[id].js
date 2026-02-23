@@ -254,7 +254,6 @@ export default function ProductPage({ product, recommended }) {
         colorId: currentVariant?._id || null,
       });
     }
-    toast.success("Produit ajouté au panier !");
   }
 
   return (

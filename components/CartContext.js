@@ -5,7 +5,7 @@ import axios from "axios";
 export const CartContext = createContext({});
 
 export function CartContextProvider({ children }) {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const ls = typeof window !== "undefined" ? window.localStorage : null;
   
   const [cartProducts, setCartProducts] = useState([]);
@@ -13,29 +13,40 @@ export function CartContextProvider({ children }) {
 
   useEffect(() => {
     async function initCart() {
+      const localData = ls ? ls.getItem("cart_storage") : null;
+      const initialCart = localData ? JSON.parse(localData) : [];
+      
       if (session) {
         try {
           const { data } = await axios.get('/api/cart-sync');
-          setCartProducts(data || []);
+          if (data && data.length > 0) {
+            setCartProducts(data);
+          } else {
+            setCartProducts(initialCart);
+          }
         } catch (e) {
-          console.error("Error loading cart from DB", e);
+          setCartProducts(initialCart);
         }
-      } else if (ls) {
-        const savedCart = ls.getItem("cart_guest");
-        setCartProducts(savedCart ? JSON.parse(savedCart) : []);
+      } else {
+        setCartProducts(initialCart);
       }
       setIsLoaded(true);
     }
-    initCart();
-  }, [session]);
+    
+    if (status !== "loading") {
+      initCart();
+    }
+  }, [session, status]);
 
   useEffect(() => {
     if (!isLoaded) return; 
 
+    if (ls) {
+      ls.setItem("cart_storage", JSON.stringify(cartProducts));
+    }
+
     if (session) {
       axios.put('/api/cart-sync', { cartProducts });
-    } else if (ls) {
-      ls.setItem("cart_guest", JSON.stringify(cartProducts));
     }
   }, [cartProducts, session, isLoaded]);
 
@@ -60,7 +71,7 @@ export function CartContextProvider({ children }) {
 
   function clearCartAll() {
     setCartProducts([]);
-    if (ls) ls.removeItem("cart_guest");
+    if (ls) ls.removeItem("cart_storage");
     if (session) axios.put('/api/cart-sync', { cartProducts: [] });
   }
 
