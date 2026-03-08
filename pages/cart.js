@@ -20,7 +20,7 @@ const ColumnsWrapper = styled.div`
   grid-template-columns: 1fr;
   gap: 20px;
   margin: 20px 0;
-  margin-top: 40px;
+  margin-top: 80px;
   @media(min-width: 768px){
     grid-template-columns: 1.5fr 0.8fr;
     gap: 30px;
@@ -234,7 +234,7 @@ const PaymentButton = styled(Button)`
   font-weight: 700;
   border-radius: 14px;
   margin-top: 15px;
-  margin-bottom: 20px; /* Ensures button is visible on mobile */
+  margin-bottom: 50px; /* Ensures button is visible on mobile */
   box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.3);
   &:disabled { background-color: #cbd5e1; cursor: not-allowed; }
 `;
