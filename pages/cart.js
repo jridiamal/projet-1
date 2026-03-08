@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useContext } from "react";
+import React, { useState, useEffect, useContext, useId } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/router";
 import Header from "@/components/Header";
@@ -131,14 +131,67 @@ const QuantityButton = styled.button`
   &:hover { background: ${ACCENT_COLOR}; color: white; }
 `;
 
-const StyledInput = styled(Input)`
-  margin-bottom: 12px;
-  padding: 14px;
-  border-radius: 12px;
-  border: 1px solid #e2e8f0;
+// New floating label input component
+const FloatingWrapper = styled.div`
+  font-family: 'Segoe UI', sans-serif;
+  margin: 1em 0;
+  position: relative;
   width: 100%;
-  &:focus { border-color: ${ACCENT_COLOR}; outline: none; }
+
+  input {
+    font-size: 100%;
+    padding: 0.8em;
+    outline: none;
+    border: 2px solid #e2e8f0;
+    background-color: transparent;
+    border-radius: 12px;
+    width: 100%;
+    transition: border 0.2s;
+
+    &:focus {
+      border-color: ${ACCENT_COLOR};
+    }
+  }
+
+  label {
+    font-size: 100%;
+    position: absolute;
+    left: 0;
+    padding: 0.8em;
+    margin-left: 0.5em;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    color: ${TEXT_MUTED};
+    background: transparent;
+  }
+
+  /* When input is focused OR has content (data-filled="true") */
+  &:focus-within label,
+  &[data-filled="true"] label {
+    transform: translateY(-50%) scale(0.9);
+    margin-left: 1.3em;
+    padding: 0 0.4em;
+    background-color: white;
+    color: ${ACCENT_COLOR};
+  }
 `;
+
+const FloatingInput = ({ label, value, onChange, type = "text", required = false }) => {
+  const id = useId();
+  const filled = value && value.length > 0;
+  return (
+    <FloatingWrapper data-filled={filled}>
+      <input
+        id={id}
+        type={type}
+        value={value || ''}
+        onChange={onChange}
+        required={required}
+      />
+      <label htmlFor={id}>{label}</label>
+    </FloatingWrapper>
+  );
+};
 
 const CheckboxContainer = styled.div`
   margin: 20px 0;
@@ -181,6 +234,7 @@ const PaymentButton = styled(Button)`
   font-weight: 700;
   border-radius: 14px;
   margin-top: 15px;
+  margin-bottom: 20px; /* Ensures button is visible on mobile */
   box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.3);
   &:disabled { background-color: #cbd5e1; cursor: not-allowed; }
 `;
@@ -203,46 +257,6 @@ const ToastBox = styled.div`
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
   border-left: 5px solid ${({ type }) => type === "success" ? "#10b981" : "#ef4444"};
   animation: ${fadeInOut} 4s forwards;
-`;
-const InputGroup = styled.div`
-  position: relative;
-  margin: 1.5em 0;
-  width: 100%;
-`;
-
-const FloatingInput = styled.input`
-  width: 100%;
-  padding: 1rem;
-  background: transparent;
-  border: 2px solid #e2e8f0;
-  border-radius: 12px;
-  outline: none;
-  font-size: 1rem;
-  transition: border-color 0.3s;
-
-  &:focus {
-    border-color: ${ACCENT_COLOR};
-  }
-
-  /* Quand il y a du texte ou qu'il est focus, le label monte */
-  &:focus ~ label,
-  &:not(:placeholder-shown) ~ label {
-    transform: translateY(-50%) scale(0.85);
-    left: 10px;
-    background: white;
-    padding: 0 8px;
-    color: ${ACCENT_COLOR};
-  }
-`;
-
-const FloatingLabel = styled.label`
-  position: absolute;
-  left: 15px;
-  top: 1rem;
-  color: ${TEXT_MUTED};
-  pointer-events: none;
-  transition: all 0.3s ease;
-  background: transparent;
 `;
 
 export default function CartPage() {
@@ -375,44 +389,75 @@ export default function CartPage() {
               {cartProducts.length > 0 && (
                 <Box>
                   <Title>Informations</Title>
-<InputGroup>
-    <FloatingInput id="library" placeholder=" " value={libraryName} onChange={e => setLibraryName(e.target.value)} />
-    <FloatingLabel htmlFor="library">Nom de la librairie</FloatingLabel>
-  </InputGroup>       
-
-  <InputGroup>
-    <FloatingInput id="name" placeholder=" " value={name} onChange={e => setName(e.target.value)} />
-    <FloatingLabel htmlFor="name">Nom complet *</FloatingLabel>
-  </InputGroup>    
-  <InputGroup>
-    <FloatingInput id="email" placeholder=" " value={name} onChange={e => setName(e.target.value)} />
-    <FloatingLabel htmlFor="email">Email *</FloatingLabel>
-  </InputGroup>
-  <InputGroup>
-    <FloatingInput id="téléphone" placeholder=" " value={name} onChange={e => setName(e.target.value)} />
-    <FloatingLabel htmlFor="téléphone">Téléphone *</FloatingLabel>
-  </InputGroup>    
-  <InputGroup>
-    <FloatingInput id="adresse" placeholder=" " value={name} onChange={e => setName(e.target.value)} />
-    <FloatingLabel htmlFor="adresse">Adresse*</FloatingLabel>
-  </InputGroup>
-  
-    
+                  {/* Replaced StyledInput with FloatingInput */}
+                  <FloatingInput
+                    label="Nom de la librairie"
+                    value={libraryName}
+                    onChange={e => setLibraryName(e.target.value)}
+                  />
+                  <FloatingInput
+                    label="Nom complet *"
+                    value={name}
+                    onChange={e => setName(e.target.value)}
+                    required
+                  />
+                  <FloatingInput
+                    label="Email *"
+                    type="email"
+                    value={email}
+                    onChange={e => setEmail(e.target.value)}
+                    required
+                  />
+                  <FloatingInput
+                    label="Téléphone *"
+                    type="tel"
+                    value={phone}
+                    onChange={e => setPhone(e.target.value)}
+                    required
+                  />
+                  <FloatingInput
+                    label="Adresse *"
+                    value={streetAddress}
+                    onChange={e => setStreetAddress(e.target.value)}
+                    required
+                  />
+                  
                   <CheckboxContainer>
-                    <CheckboxLabel><input type="checkbox" checked={!wantsInvoice} onChange={() => setWantsInvoice(false)}/> Bon de livraison</CheckboxLabel>
                     <CheckboxLabel>
-                      <input type="checkbox" checked={wantsInvoice} onChange={e => setWantsInvoice(e.target.checked)} />
+                      <input
+                        type="checkbox"
+                        checked={!wantsInvoice}
+                        onChange={() => setWantsInvoice(false)}
+                      />
+                      Bon de livraison
+                    </CheckboxLabel>
+                    <CheckboxLabel>
+                      <input
+                        type="checkbox"
+                        checked={wantsInvoice}
+                        onChange={e => setWantsInvoice(e.target.checked)}
+                      />
                       Facture (+ 1.000 DT)
                     </CheckboxLabel>
                     {wantsInvoice && (
                       <div style={{marginTop: '10px'}}>
-                        <p style={{fontSize: '0.75rem', color: ACCENT_COLOR, marginBottom: '5px'}}>Un timbre fiscal de 1DT sera ajouté.</p>
-                        <StyledInput placeholder="Matricule Fiscale *" value={taxId} onChange={e => setTaxId(e.target.value)} />
+                        <p style={{fontSize: '0.75rem', color: ACCENT_COLOR, marginBottom: '5px'}}>
+                          Un timbre fiscal de 1DT sera ajouté.
+                        </p>
+                        <FloatingInput
+                          label="Matricule Fiscale *"
+                          value={taxId}
+                          onChange={e => setTaxId(e.target.value)}
+                          required={wantsInvoice}
+                        />
                       </div>
                     )}
                   </CheckboxContainer>
 
-                  <PaymentButton disabled={isLoading || !name || !phone || (wantsInvoice && !taxId)} onClick={goToPayment}>
+                  <PaymentButton
+                    disabled={isLoading || !name || !phone || !streetAddress || (wantsInvoice && !taxId)}
+                    onClick={goToPayment}
+                  >
                     {isLoading ? "En cours..." : "Confirmer"}
                   </PaymentButton>
                 </Box>
