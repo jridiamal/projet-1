@@ -10,9 +10,9 @@ import Button from "@/components/Button";
 import { CartContext } from "@/components/CartContext";
 import axios from "axios";
 
-// --- Styles ---
 const ACCENT_COLOR = "#2563eb";
 const TEXT_DARK = "#0f172a";
+const TEXT_MUTED = "#64748b";
 
 const ColumnsWrapper = styled.div`
   display: grid;
@@ -68,19 +68,32 @@ const CheckboxContainer = styled.div`
   padding: 15px;
   background: #f8fafc;
   border-radius: 12px;
+  border: 1px solid #f1f5f9;
 `;
 
 const CheckboxLabel = styled.label`
-  display: flex; align-items: center; gap: 12px; margin-bottom: 12px; cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: ${TEXT_DARK};
   input { width: 18px; height: 18px; cursor: pointer; }
 `;
 
 const PaymentButton = styled(Button)`
-  background-color: ${ACCENT_COLOR}; color: white; width: 100%; padding: 16px; border-radius: 14px;
-  &:disabled { background-color: #cbd5e1; }
+  background-color: ${ACCENT_COLOR};
+  color: white;
+  width: 100%;
+  padding: 16px;
+  font-weight: 700;
+  border-radius: 14px;
+  margin-top: 15px;
+  &:disabled { background-color: #cbd5e1; cursor: not-allowed; }
 `;
 
-// --- Component ---
 export default function CartPage() {
   const router = useRouter();
   const { data: session, status } = useSession();
@@ -97,13 +110,48 @@ export default function CartPage() {
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
+    if(status === "unauthenticated" && router.isReady) router.replace("/account");
+  }, [status, router]);
+
+  useEffect(() => {
     if(session?.user?.email) setEmail(session.user.email);
   }, [session]);
 
-  // منطق حساب السعر الإجمالي
+  useEffect(() => {
+    if(cartProducts.length > 0){
+      const ids = cartProducts.map(p => typeof p === 'string' ? p : p._id);
+      axios.post("/api/cart", { ids: [...new Set(ids)] }).then(res => setProducts(res.data));
+    }
+  }, [cartProducts]);
+
+  const groupedItems = Object.values(cartProducts.reduce((acc, cartItem) => {
+    const key = `${cartItem._id}-${cartItem.colorId || "default"}`;
+    if (!acc[key]) acc[key] = { ...cartItem, quantity: 0 };
+    acc[key].quantity += 1;
+    return acc;
+  }, {}));
+
   let subtotal = 0;
-  // (ملاحظة: يفضل تحديث الـ subtotal بناءً على الـ products state)
+  for (const cartItem of cartProducts) {
+    const id = typeof cartItem === 'string' ? cartItem : cartItem._id;
+    subtotal += products.find(p => p._id === id)?.price || 0;
+  }
   const finalTotal = wantsInvoice ? subtotal + 1 : subtotal;
+
+  async function goToPayment() {
+    setIsLoading(true);
+    await axios.post("/api/checkout", {
+      name, email, phone, streetAddress, libraryName, wantsInvoice, taxId,
+      cartProducts: groupedItems,
+      paymentMethod: "Paiement à la livraison",
+      userId: session?.user?.id || null
+    });
+    setIsLoading(false);
+    clearCartAll();
+    router.push("/cart?success=1");
+  }
+
+  if(status === "loading") return <Center>Chargement...</Center>;
 
   return (
     <>
@@ -112,7 +160,6 @@ export default function CartPage() {
         <ColumnsWrapper>
           <Box>
             <h2>Votre Panier</h2>
-            {/* ... جدول المنتجات الخاص بك ... */}
           </Box>
           <Box>
             <h3>Informations</h3>
@@ -136,7 +183,7 @@ export default function CartPage() {
               <input placeholder=" " value={streetAddress} onChange={e => setStreetAddress(e.target.value)} />
               <label>Adresse *</label>
             </InputGroup>
-
+            
             <CheckboxContainer>
               <CheckboxLabel>
                 <input type="checkbox" checked={!wantsInvoice} onChange={() => setWantsInvoice(false)}/> 
@@ -154,8 +201,10 @@ export default function CartPage() {
               )}
             </CheckboxContainer>
 
-            <PaymentButton disabled={isLoading} onClick={() => {}}>
-              Confirmer
+            <PaymentButton 
+              disabled={isLoading || !name || !phone || (wantsInvoice && !taxId)} 
+              onClick={goToPayment}>
+              {isLoading ? "En cours..." : "Confirmer"}
             </PaymentButton>
           </Box>
         </ColumnsWrapper>
