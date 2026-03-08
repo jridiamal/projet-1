@@ -20,7 +20,7 @@ const ColumnsWrapper = styled.div`
   grid-template-columns: 1fr;
   gap: 20px;
   margin: 20px 0;
-  margin-top: 80px;
+  margin-top: 90px;
   @media(min-width: 768px){
     grid-template-columns: 1.5fr 0.8fr;
     gap: 30px;
@@ -342,7 +342,7 @@ export default function CartPage() {
                   <StyledInput placeholder="Adresse *" value={streetAddress} onChange={e => setStreetAddress(e.target.value)} />
                   
                   <CheckboxContainer>
-                    <CheckboxLabel><input type="checkbox" checked readOnly /> Bon de livraison (Par défaut)</CheckboxLabel>
+                    <CheckboxLabel><input type="checkbox" checked={!wantsInvoice} onChange={() => setWantsInvoice(false)}/> Bon de livraison</CheckboxLabel>
                     <CheckboxLabel>
                       <input type="checkbox" checked={wantsInvoice} onChange={e => setWantsInvoice(e.target.checked)} />
                       Facture (+ 1.000 DT)
